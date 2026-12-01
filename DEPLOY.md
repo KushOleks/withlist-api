@@ -2,8 +2,17 @@
 
 ## Стан виконання
 
-Підготовлено код і локальні докази; хмарні середовища та історія доставки налаштовуються.
-Наведені нижче локальні перевірки не є доказом завершеного хмарного деплою.
+Хмарні API/UI staging і production працюють; перші конвеєри пройшли staging,
+схвалення Porchuk і production. Відкат, перевірка відмови staging Redis та серія
+expand/contract оформлюються окремими наступними релізами.
+
+| Середовище | UI | API |
+| --- | --- | --- |
+| staging | https://wishlist-ui-staging-kusholeks.onrender.com | https://wishlist-api-staging-kusholeks.onrender.com |
+| production | https://wishlist-ui-prod-kusholeks.onrender.com | https://wishlist-api-prod-kusholeks.onrender.com |
+
+Початкове створення сервісів Render виконано через dashboard як bootstrap;
+повторна доставка підтверджена саме GitHub-конвеєрами нижче.
 
 ## 1. Окремі сервіси даних
 
@@ -112,3 +121,49 @@ Downgrade схеми не виконується; сумісність попе�
 проведений rollback, backup/restore з кількістю рядків та найновішими ID/created_at,
 замір часу відновлення, відключення/повернення staging Redis та expand/contract
 за кілька production-релізів з відкатом на один реліз назад.
+
+## Зафіксовані хмарні перевірки
+
+- [API delivery](https://github.com/KushOleks/withlist-api/actions/runs/46735431450):
+  sha-ff5f0b2843623bdb3abf0ef4ad33b53ab699621f у staging та production.
+- [UI delivery](https://github.com/KushOleks/wishlist-ui/actions/runs/46735443030):
+  sha-df3caf717e7d38bef21fbb3fd6716884a1051031 у staging та production.
+- [CRUD](docs/deploy-assets/cloud-crud.json), [staging UI](docs/deploy-assets/staging-ui.jpg),
+  [production UI](docs/deploy-assets/production-ui.jpg): реальні записи через HTTPS.
+- [Ролі й TLS](docs/deploy-assets/database-roles.json): wishlist_app має DML, CREATE TABLE
+  відхиляється. TLS доведено на клієнті libpq: pg_stat_ssl за пулером показує окремий
+  внутрішній канал і не є доказом відсутності TLS клієнта. На момент виміру
+  max_connections=901; клієнтський бюджет одного API 5, прямі міграції додають 1
+  тимчасове з'єднання у власному окремому Neon-проєкті.
+
+### Backup/restore production
+
+[scripts/backup-restore-proof.py](scripts/backup-restore-proof.py) робить логічний
+custom-format dump через direct TLS URL. PostgreSQL client/target — pinned 18.1,
+сервер Neon — 18.7 (основні версії збігаються). Секрет передається через env:
+
+```bash
+# MIGRATION_DATABASE_URL уже встановлений приватно, без друку URL в термінал.
+python scripts/backup-restore-proof.py
+```
+
+[Фактичний результат](docs/deploy-assets/backup-restore.json): в users, wishlists,
+wish_items і wish_item_statuses по 1 рядку; найновіші id та created_at збігаються.
+Відновлення зайняло 0,565 с (витяг SQL, перетворення метаданих та застосування SQL;
+порожній PostgreSQL уже був готовий). Dump приватний, поза Git; тестовий контейнер
+і тільки його том після порівняння видалені.
+
+[Початкова несумісність](docs/deploy-assets/restore-compatibility.txt): локальний
+upstream PostgreSQL 18.1 не прийняв pg_attver у dump Neon. Під час повтору з копії
+SQL прибрано рівно 22 ALTER COLUMN SET (pg_attver=...) statements. Початковий архів
+збережено; визначення прикладної схеми та дані не прибиралися. Відновлення
+транзакційне, ON_ERROR_STOP=1, і порівняння результатів обов'язкове.
+
+### Expand/contract: release A (expand)
+
+Мета — перейменувати wishlists.description на notes без зміни JSON-контракту API.
+Release A додає notes, копіює старі дані та встановлює двобічний BEFORE trigger.
+API A поки використовує description; попередній образ також продовжує працювати.
+Тригер синхронізує записи старого/нового коду, включно з rollback. Ціна цього рішення —
+тимчасова складність тригера та додаткова колонка. Contract не виконується, доки
+попередній придатний для відкату реліз ще читає стару колонку.

@@ -1,0 +1,5 @@
+$ alembic upgrade head (Neon TLS direct owner URL; secret omitted)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> b53f680d0719, Create the complete initial schema, including the original non-null full_name.
+INFO  [alembic.runtime.migration] Running upgrade b53f680d0719 -> 097b917cc3f3, Make full_name nullable

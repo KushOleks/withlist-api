@@ -1,0 +1,7 @@
+Initial restore to upstream PostgreSQL 18.1 failed:
+ERROR: unrecognized parameter "pg_attver"
+ALTER TABLE ONLY public.alembic_version ALTER COLUMN version_num SET (pg_attver=28856072);
+
+The original custom archive is retained privately. The retry extracts SQL and removes only
+exact ALTER COLUMN SET (pg_attver=<integer>) statements before transactional psql restore.
+No application table, column, constraint, sequence or row statement is removed.
