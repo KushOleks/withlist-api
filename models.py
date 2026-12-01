@@ -30,8 +30,7 @@ class WishList(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, index=True)
-    description = Column(Text)
-    _notes = Column("notes", Text)
+    description = Column("notes", Text)
     user_id = Column(Integer, ForeignKey("users.id"))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
