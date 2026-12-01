@@ -1,0 +1,31 @@
+$ alembic upgrade head (fixed migrations, empty isolated database)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> b53f680d0719, Create the complete initial schema, including the original non-null full_name.
+INFO  [alembic.runtime.migration] Running upgrade b53f680d0719 -> 097b917cc3f3, Make full_name nullable
+
+exit=0
+               List of relations
+ Schema |        Name        | Type  |  Owner   
+--------+--------------------+-------+----------
+ public | alembic_version    | table | postgres
+ public | users              | table | postgres
+ public | wish_item_statuses | table | postgres
+ public | wish_items         | table | postgres
+ public | wishlists          | table | postgres
+(5 rows)
+
+ version_num  
+--------------
+ 097b917cc3f3
+(1 row)
+
+
+$ alembic check
+No new upgrade operations detected.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.ddl.postgresql] Detected sequence named 'wishlists_id_seq' as owned by integer column 'wishlists(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'wish_item_statuses_id_seq' as owned by integer column 'wish_item_statuses(id)', assuming SERIAL and omitting
+
+exit=0

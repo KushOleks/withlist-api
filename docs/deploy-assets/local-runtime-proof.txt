@@ -1,0 +1,10 @@
+staging: image id = sha256:24faf2da26fe0b6f32abe2416db1c63a6aa1b4c19cdc963846e182e8203426e7
+HTTP 200 runtime-config.js: window.__APP_CONFIG__ = { apiBase: "https://api-staging.example.com" };
+HTTP 200 /wishlists/1: SPA HTML present; PORT=10000
+production: image id = sha256:24faf2da26fe0b6f32abe2416db1c63a6aa1b4c19cdc963846e182e8203426e7
+HTTP 200 runtime-config.js: window.__APP_CONFIG__ = { apiBase: "https://api-production.example.com" };
+HTTP 200 /wishlists/1: SPA HTML present; PORT=10000
+API with unreachable Redis: /health HTTP 200: {"status":"healthy","redis":"unhealthy","timestamp":"2026-12-01T19:27:15.148746"}
+API with unreachable Redis: /wishlists HTTP 200: []
+API with unreachable Redis: /version HTTP 200: {"revision":"local-lab06"}
+API restart count before/after: 0 / 0
