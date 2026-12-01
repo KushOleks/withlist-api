@@ -1,0 +1,5 @@
+# Deliberate task-5 fault. Use ONLY with an isolated diagnostic project.
+# The normal Dockerfile binds to 0.0.0.0; this override binds to container loopback.
+services:
+  api:
+    command: ["uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8000"]

@@ -1,0 +1,109 @@
+Task 5: repeated demonstration, 2026-12-01; not a new blind diagnosis.
+
+1. BASELINE: default Dockerfile CMD, --host 0.0.0.0
+$ docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml up -d --wait --wait-timeout 120
+Network lab05-diagnostic-proof_default Creating 
+ Network lab05-diagnostic-proof_default Created 
+ Volume lab05-diagnostic-proof_postgres_data Creating 
+ Volume lab05-diagnostic-proof_postgres_data Created 
+ Container lab05-diagnostic-proof-postgres-1 Creating 
+ Container lab05-diagnostic-proof-redis-1 Creating 
+ Container lab05-diagnostic-proof-postgres-1 Created 
+ Container lab05-diagnostic-proof-redis-1 Created 
+ Container lab05-diagnostic-proof-api-1 Creating 
+ Container lab05-diagnostic-proof-api-1 Created 
+ Container lab05-diagnostic-proof-ui-1 Creating 
+ Container lab05-diagnostic-proof-ui-1 Created 
+ Container lab05-diagnostic-proof-postgres-1 Starting 
+ Container lab05-diagnostic-proof-redis-1 Starting 
+ Container lab05-diagnostic-proof-postgres-1 Started 
+ Container lab05-diagnostic-proof-redis-1 Started 
+ Container lab05-diagnostic-proof-redis-1 Waiting 
+ Container lab05-diagnostic-proof-postgres-1 Waiting 
+ Container lab05-diagnostic-proof-postgres-1 Healthy 
+ Container lab05-diagnostic-proof-redis-1 Healthy 
+ Container lab05-diagnostic-proof-api-1 Starting 
+ Container lab05-diagnostic-proof-api-1 Started 
+ Container lab05-diagnostic-proof-api-1 Waiting 
+ Container lab05-diagnostic-proof-api-1 Healthy 
+ Container lab05-diagnostic-proof-ui-1 Starting 
+ Container lab05-diagnostic-proof-ui-1 Started 
+ Container lab05-diagnostic-proof-postgres-1 Waiting 
+ Container lab05-diagnostic-proof-redis-1 Waiting 
+ Container lab05-diagnostic-proof-api-1 Waiting 
+ Container lab05-diagnostic-proof-ui-1 Waiting 
+ Container lab05-diagnostic-proof-api-1 Healthy 
+ Container lab05-diagnostic-proof-redis-1 Healthy 
+ Container lab05-diagnostic-proof-postgres-1 Healthy 
+ Container lab05-diagnostic-proof-ui-1 Healthy
+exit=0
+$ GET http://127.0.0.1:19000/health -> HTTP 200
+
+2. INTRODUCED FAULT: compose.diagnostic-loopback.yaml
+# Deliberate task-5 fault. Use ONLY with an isolated diagnostic project.
+# The normal Dockerfile binds to 0.0.0.0; this override binds to container loopback.
+services:
+  api:
+    command: ["uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8000"]
+
+$ docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml -f compose.diagnostic-loopback.yaml up -d --no-deps --wait --wait-timeout 90 api
+Container lab05-diagnostic-proof-api-1 Recreate 
+ Container lab05-diagnostic-proof-api-1 Recreated 
+ Container lab05-diagnostic-proof-api-1 Starting 
+ Container lab05-diagnostic-proof-api-1 Started 
+ Container lab05-diagnostic-proof-api-1 Waiting 
+ Container lab05-diagnostic-proof-api-1 Healthy
+exit=0
+$ GET http://127.0.0.1:19000/health -> HTTP 000
+$ docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml ps
+NAME                                IMAGE                      COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+lab05-diagnostic-proof-api-1        wishlist-api:lab05-local   "uvicorn main:app --…"   api        6 seconds ago    Up 5 seconds (healthy)    127.0.0.1:19000->8000/tcp
+lab05-diagnostic-proof-postgres-1   postgres:15.10-alpine      "docker-entrypoint.s…"   postgres   24 seconds ago   Up 23 seconds (healthy)   5432/tcp
+lab05-diagnostic-proof-redis-1      redis:7.4.2-alpine         "docker-entrypoint.s…"   redis      24 seconds ago   Up 23 seconds (healthy)   6379/tcp
+lab05-diagnostic-proof-ui-1         wishlist-ui:lab05-local    "/docker-entrypoint.…"   ui         24 seconds ago   Up 12 seconds (healthy)   127.0.0.1:19080->80/tcp
+exit=0
+$ docker port lab05-diagnostic-proof-api-1
+8000/tcp -> 127.0.0.1:19000
+exit=0
+$ docker exec lab05-diagnostic-proof-api-1 python -c import urllib.request; print('Internal HTTP:', urllib.request.urlopen('http://127.0.0.1:8000/health').status)
+Internal HTTP: 200
+exit=0
+$ docker exec lab05-diagnostic-proof-api-1 python -c from pathlib import Path; print(Path('/proc/1/cmdline').read_bytes().replace(bytes([0]), b' ').decode())
+/usr/local/bin/python /usr/local/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+exit=0
+
+3. FIX: remove override, recreate API from base Compose
+$ docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml up -d --no-deps --wait --wait-timeout 90 api
+Container lab05-diagnostic-proof-api-1 Recreate 
+ Container lab05-diagnostic-proof-api-1 Recreated 
+ Container lab05-diagnostic-proof-api-1 Starting 
+ Container lab05-diagnostic-proof-api-1 Started 
+ Container lab05-diagnostic-proof-api-1 Waiting 
+ Container lab05-diagnostic-proof-api-1 Healthy
+exit=0
+$ docker exec lab05-diagnostic-proof-api-1 python -c from pathlib import Path; print(Path('/proc/1/cmdline').read_bytes().replace(bytes([0]), b' ').decode())
+/usr/local/bin/python /usr/local/bin/uvicorn main:app --host 0.0.0.0 --port 8000
+exit=0
+$ GET http://127.0.0.1:19000/health -> HTTP 200
+$ docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml down -v
+Container lab05-diagnostic-proof-ui-1 Stopping 
+ Container lab05-diagnostic-proof-ui-1 Stopped 
+ Container lab05-diagnostic-proof-ui-1 Removing 
+ Container lab05-diagnostic-proof-ui-1 Removed 
+ Container lab05-diagnostic-proof-api-1 Stopping 
+ Container lab05-diagnostic-proof-api-1 Stopped 
+ Container lab05-diagnostic-proof-api-1 Removing 
+ Container lab05-diagnostic-proof-api-1 Removed 
+ Container lab05-diagnostic-proof-postgres-1 Stopping 
+ Container lab05-diagnostic-proof-redis-1 Stopping 
+ Container lab05-diagnostic-proof-redis-1 Stopped 
+ Container lab05-diagnostic-proof-redis-1 Removing 
+ Container lab05-diagnostic-proof-redis-1 Removed 
+ Container lab05-diagnostic-proof-postgres-1 Stopped 
+ Container lab05-diagnostic-proof-postgres-1 Removing 
+ Container lab05-diagnostic-proof-postgres-1 Removed 
+ Volume lab05-diagnostic-proof_postgres_data Removing 
+ Network lab05-diagnostic-proof_default Removing 
+ Volume lab05-diagnostic-proof_postgres_data Removed 
+ Network lab05-diagnostic-proof_default Removed
+exit=0

@@ -126,6 +126,82 @@ Job API image (Docker) залежить від тестів. На PR збірк�
 
 ## Завдання 5 — діагностика невідомої поломки
 
+### Що саме навмисно зламали
+
+Змінили **bind-адресу процесу API всередині контейнера**, а не порт PostgreSQL
+і не публікацію порту Docker. Нормальна команда з Dockerfile:
+
+```dockerfile
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+Навмисна зміна (повна конфігурація: [compose.diagnostic-loopback.yaml](../compose.diagnostic-loopback.yaml)):
+
+```diff
+- --host 0.0.0.0
++ --host 127.0.0.1
+```
+
+Compose `command` замінює Dockerfile CMD. `127.0.0.1` тут належить контейнеру:
+запити з нього самого працюють, але перенаправлені Docker запити з комп'ютера
+не потрапляють на цей listener. `0.0.0.0` дозволяє слухати всі інтерфейси контейнера.
+Прив'язка **host-порту** до `127.0.0.1:19000:8000` правильна і залишається незмінною.
+
+### Доказ «до → поломка → виправлення»
+
+[Повний журнал команд і результатів](containers-assets/diagnostic-proof.txt).
+Це повторне відтворення тієї самої поломки **1 грудня 2026 року** для оформлення
+доказів; опис первісної діагностики без повідомлення вибору наведено нижче.
+
+| Стан | Команда процесу | HTTP із комп'ютера | HTTP усередині API |
+| --- | --- | --- | --- |
+| До зміни | `--host 0.0.0.0 --port 8000` | 200 | — |
+| Навмисна поломка | `--host 127.0.0.1 --port 8000` | 000: HTTP-відповіді немає | 200 |
+| Після виправлення | `--host 0.0.0.0 --port 8000` | 200 | — |
+
+`000` — позначення відсутності HTTP-відповіді, не код відповіді сервера.
+Під час поломки контейнер залишається healthy: його healthcheck перевіряє loopback.
+Отже, зелений healthcheck не доводить доступності API через опублікований порт.
+
+### Як відтворити й показати
+
+Запускати з кореня API; `.env.lab05` містить локальні секрети (для іншого клону
+можна вказати заповнений `.env`). Порти 19000/19080 мають бути вільними.
+Усі команди нижче використовують **окремий project**, без зміни робочого `lab05-wishlist`.
+
+```bash
+export API_PORT=19000 UI_PORT=19080
+# 1. Робочий стан: очікуємо HTTP 200.
+docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml up -d --wait
+curl -i --max-time 5 http://localhost:19000/health
+
+# 2. Внести поломку: curl завершиться помилкою, але API залишиться healthy.
+docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml -f compose.diagnostic-loopback.yaml up -d --no-deps --wait api
+curl -i --max-time 5 http://localhost:19000/health
+docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml ps
+docker port lab05-diagnostic-proof-api-1
+docker exec lab05-diagnostic-proof-api-1 python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health').status)"
+docker exec lab05-diagnostic-proof-api-1 python -c "from pathlib import Path; print(Path('/proc/1/cmdline').read_bytes().replace(bytes([0]), b' ').decode())"
+
+# 3. Забрати override: повертається CMD з Dockerfile, очікуємо HTTP 200.
+docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml up -d --no-deps --wait api
+curl -i --max-time 5 http://localhost:19000/health
+
+# Видалити ТІЛЬКИ демонстраційний стек і його тестову БД.
+docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml down -v
+unset API_PORT UI_PORT
+```
+
+Порядок показу: відкрити override й порівняти з CMD Dockerfile; показати у журналі
+HTTP 200 до зміни, HTTP 000 разом із healthy після зміни, фактичний процес із
+`127.0.0.1`, потім процес із `0.0.0.0` та HTTP 200 після виправлення.
+Висновок: причина знайдена на кроці перевірки bind-адреси, а не усунена випадковим
+перезапуском. Для нового сліпого експерименту оператор окремо запускає
+`scripts/diagnostic-exercise.py`; діагност не відкриває файл вибору до висновку.
+
+### Первісна діагностика
+
+
 Оператор обрав поломку інтерактивним scripts/diagnostic-exercise.py в окремому
 project lab05-diagnostic і не повідомляв другий вибір до завершення діагностики.
 Файл із вибором не читався; перевірялися фактичні симптоми запущеного контейнера.
