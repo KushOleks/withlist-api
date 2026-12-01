@@ -24,6 +24,8 @@ from crud import (
     get_item_statuses
 )
 
+PROCESS_STARTED_AT = datetime.utcnow().isoformat() + "Z"
+
 app = FastAPI(title="Wish List API", version="1.0.0")
 
 # app.add_middleware(
@@ -294,6 +296,7 @@ async def health_check():
     return {
         "status": "healthy",
         "redis": redis_status,
+        "started_at": PROCESS_STARTED_AT,
         "timestamp": datetime.utcnow()
     }
 

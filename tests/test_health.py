@@ -25,5 +25,7 @@ def test_health_never_connects_to_database(monkeypatch, redis_available):
     payload = response.json()
     assert payload["status"] == "healthy"
     assert payload["redis"] == ("healthy" if redis_available else "unhealthy")
+    assert payload["started_at"]
+    assert client.get("/health").json()["started_at"] == payload["started_at"]
     assert payload["timestamp"]
     client.close()

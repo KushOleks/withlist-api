@@ -71,3 +71,7 @@ htmlcov/
 
 # Local diagnostic exercise selection
 .lab05-diagnostic.yaml
+
+# Private database backups
+*.dump
+*.backup

@@ -1,0 +1,16 @@
+[
+  {
+    "environment": "staging",
+    "user_id": 1,
+    "wishlist_id": 1,
+    "item_id": 1,
+    "marked": true
+  },
+  {
+    "environment": "production",
+    "user_id": 1,
+    "wishlist_id": 1,
+    "item_id": 1,
+    "marked": true
+  }
+]
