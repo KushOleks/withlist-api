@@ -2,6 +2,7 @@ import pytest
 import redis
 from fastapi.testclient import TestClient
 
+import database
 import main
 
 
@@ -15,10 +16,9 @@ def test_health_never_connects_to_database(monkeypatch, redis_available):
             raise redis.ConnectionError("Redis unavailable in this test")
         return True
 
-    monkeypatch.setattr(main.engine, "connect", database_access_forbidden)
+    monkeypatch.setattr(database.engine, "connect", database_access_forbidden)
     monkeypatch.setattr(main.redis_client, "ping", ping)
-    # Do not enter the lifespan: application startup initializes tables, while
-    # this unit test checks only the health request, without PostgreSQL.
+    # Health requests do not require PostgreSQL, even while Redis is unavailable.
     client = TestClient(main.app)
     response = client.get("/health")
     assert response.status_code == 200

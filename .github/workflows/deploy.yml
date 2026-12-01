@@ -1,0 +1,110 @@
+name: API delivery
+
+on:
+  workflow_run:
+    workflows: ['API CI']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Deploy through staging, or roll production back without migrations'
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+      image_sha:
+        description: 'Full commit SHA; mandatory for rollback, blank deploy uses main SHA'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: API-paas-delivery
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Resolve immutable release
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' && (
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.release.outputs.sha }}
+      operation: ${{ steps.release.outputs.operation }}
+    steps:
+      - id: release
+        env:
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || inputs.image_sha || github.sha }}
+          OPERATION: ${{ inputs.operation || 'deploy' }}
+          REQUESTED_SHA: ${{ inputs.image_sha }}
+        run: |
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [ "$OPERATION" = rollback ]; then test -n "$REQUESTED_SHA"; fi
+          echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+          echo "operation=$OPERATION" >> "$GITHUB_OUTPUT"
+          echo "Release: $SOURCE_SHA ($OPERATION)" >> "$GITHUB_STEP_SUMMARY"
+
+  staging:
+    name: Migrate and deploy staging
+    needs: release
+    if: needs.release.outputs.operation == 'deploy'
+    environment:
+      name: staging
+      url: ${{ vars.SERVICE_URL }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      RELEASE_SHA: ${{ needs.release.outputs.sha }}
+      IMAGE_REPOSITORY: ghcr.io/kusholeks/wishlist-api
+      SERVICE_URL: ${{ vars.SERVICE_URL }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Pull exactly the selected image
+        run: docker pull "$IMAGE_REPOSITORY:sha-$RELEASE_SHA"
+      - name: Migrate database before deployment
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: docker run --rm -e DATABASE_URL -e MIGRATION_DATABASE_URL "$IMAGE_REPOSITORY:sha-$RELEASE_SHA" alembic upgrade head
+      - name: Deploy staging and wait for this revision
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: python3 scripts/deploy-render.py
+      - name: Smoke staging before allowing production
+        run: python3 scripts/smoke.py
+
+  production:
+    name: Approve, migrate and deploy production
+    needs: [release, staging]
+    if: >-
+      always() && needs.release.result == 'success' &&
+      (needs.release.outputs.operation == 'rollback' || needs.staging.result == 'success')
+    environment:
+      name: production
+      url: ${{ vars.SERVICE_URL }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      RELEASE_SHA: ${{ needs.release.outputs.sha }}
+      IMAGE_REPOSITORY: ghcr.io/kusholeks/wishlist-api
+      SERVICE_URL: ${{ vars.SERVICE_URL }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Pull the same image that passed staging (or explicit rollback image)
+        run: docker pull "$IMAGE_REPOSITORY:sha-$RELEASE_SHA"
+      - name: Migrate database before deployment
+        if: needs.release.outputs.operation != 'rollback'
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: docker run --rm -e DATABASE_URL -e MIGRATION_DATABASE_URL "$IMAGE_REPOSITORY:sha-$RELEASE_SHA" alembic upgrade head
+      - name: Deploy production and verify selected revision
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: python3 scripts/deploy-render.py
+      - name: Record delivered revision
+        run: echo "Production image = $IMAGE_REPOSITORY:sha-$RELEASE_SHA; operation = ${{ needs.release.outputs.operation }}" >> "$GITHUB_STEP_SUMMARY"

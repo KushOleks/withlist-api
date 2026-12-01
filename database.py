@@ -1,44 +1,27 @@
+"""Shared application/migration configuration; never log connection credentials."""
+import os
+
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
-import os
+from sqlalchemy.orm import declarative_base, sessionmaker
 
-
-# DATABASE_URL = "postgresql://postgres:root@localhost/wishlist"
-
-# docker run -d \
-#   --name postgres \
-#   -e POSTGRES_USER=postgres\
-#   -e POSTGRES_PASSWORD=root \
-#   -e POSTGRES_DB=wishlist \
-#   -p 5432:5432 \
-#   postgres:15-alpine
-
-
-load_dotenv()
-
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_HOST = os.getenv("DB_HOST", "localhost")
-DB_NAME = os.getenv("DB_NAME")
+load_dotenv(override=False)
 
 DATABASE_URL = os.getenv("DATABASE_URL") or URL.create(
-    "postgresql", username=DB_USER, password=DB_PASSWORD,
-    host=DB_HOST, port=int(os.getenv("DB_PORT", "5432")), database=DB_NAME,
-    query={"sslmode": os.getenv("DB_SSLMODE", "require")},
+    "postgresql", username=os.getenv("DB_USER"), password=os.getenv("DB_PASSWORD"),
+    host=os.getenv("DB_HOST", "localhost"), port=int(os.getenv("DB_PORT", "5432")),
+    database=os.getenv("DB_NAME"), query={"sslmode": os.getenv("DB_SSLMODE", "require")},
 )
-
-print(f"DB_USER: {DB_USER}")
-print(f"DB_HOST: {DB_HOST}")
-print(f"DB_NAME: {DB_NAME}")
-print(f"DB_PASSWORD: {'SET' if DB_PASSWORD else 'NOT SET'}")
-
-engine = create_engine(DATABASE_URL)
+# Bound client-side budget: workers * (pool_size + max_overflow) * replicas.
+engine = create_engine(
+    DATABASE_URL, pool_size=int(os.getenv("DB_POOL_SIZE", "3")),
+    max_overflow=int(os.getenv("DB_MAX_OVERFLOW", "2")),
+    pool_timeout=10, pool_pre_ping=True, connect_args={"connect_timeout": 10},
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
 Base = declarative_base()
+
 
 def get_db():
     db = SessionLocal()
