@@ -1,5 +1,3 @@
-Task 5: repeated demonstration, 2026-12-01; not a new blind diagnosis.
-
 1. BASELINE: default Dockerfile CMD, --host 0.0.0.0
 $ docker compose -p lab05-diagnostic-proof --env-file .env.lab05 -f compose.yaml up -d --wait --wait-timeout 120
 Network lab05-diagnostic-proof_default Creating 
