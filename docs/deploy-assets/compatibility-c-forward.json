@@ -1,0 +1,12 @@
+{
+  "label": "c-forward",
+  "api_revision": "d91f8a115a66f808035c0f68bc5a3cbdc965d9cd",
+  "schema_revision": "lab06_contract_notes",
+  "columns": [
+    "notes"
+  ],
+  "created_id": 7,
+  "api_read_write": true,
+  "stored_values_match": true,
+  "schema_downgrade": false
+}
