@@ -1,0 +1,419 @@
+[
+  {
+    "label": "initial",
+    "repository": "KushOleks/withlist-api",
+    "run_id": 46735431450,
+    "url": "https://github.com/KushOleks/withlist-api/actions/runs/46735431450",
+    "trigger": "workflow_dispatch",
+    "workflow_head_sha": "ff5f0b2843623bdb3abf0ef4ad33b53ab699621f",
+    "image_sha": "ff5f0b2843623bdb3abf0ef4ad33b53ab699621f",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-api:sha-ff5f0b2843623bdb3abf0ef4ad33b53ab699621f",
+      "ghcr.io/kusholeks/wishlist-api:sha-ff5f0b2843623bdb3abf0ef4ad33b53ab699621f"
+    ],
+    "rollback": false,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "success"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-01T20:16:07Z",
+      "end": "2026-12-01T20:16:14Z"
+    }
+  },
+  {
+    "label": "a-forward",
+    "repository": "KushOleks/withlist-api",
+    "run_id": 46740372821,
+    "url": "https://github.com/KushOleks/withlist-api/actions/runs/46740372821",
+    "trigger": "workflow_run",
+    "workflow_head_sha": "0de9558817ab13e4d17d5cbca2a012d2740b4632",
+    "image_sha": "0de9558817ab13e4d17d5cbca2a012d2740b4632",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-api:sha-0de9558817ab13e4d17d5cbca2a012d2740b4632",
+      "ghcr.io/kusholeks/wishlist-api:sha-0de9558817ab13e4d17d5cbca2a012d2740b4632"
+    ],
+    "rollback": false,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "success"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-01T20:45:51Z",
+      "end": "2026-12-01T20:46:30Z"
+    }
+  },
+  {
+    "label": "a-rollback",
+    "repository": "KushOleks/withlist-api",
+    "run_id": 46741842192,
+    "url": "https://github.com/KushOleks/withlist-api/actions/runs/46741842192",
+    "trigger": "workflow_dispatch",
+    "workflow_head_sha": "0de9558817ab13e4d17d5cbca2a012d2740b4632",
+    "image_sha": "ff5f0b2843623bdb3abf0ef4ad33b53ab699621f",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-api:sha-ff5f0b2843623bdb3abf0ef4ad33b53ab699621f"
+    ],
+    "rollback": true,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "skipped"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "skipped"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-01T20:49:23Z",
+      "end": "2026-12-01T20:49:57Z"
+    }
+  },
+  {
+    "label": "b-forward",
+    "repository": "KushOleks/withlist-api",
+    "run_id": 46742809312,
+    "url": "https://github.com/KushOleks/withlist-api/actions/runs/46742809312",
+    "trigger": "workflow_run",
+    "workflow_head_sha": "1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+    "image_sha": "1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-api:sha-1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+      "ghcr.io/kusholeks/wishlist-api:sha-1a0afb4437c229b36df2e84211bf78b0c23f6f34"
+    ],
+    "rollback": false,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "success"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-02T06:25:41Z",
+      "end": "2026-12-02T06:26:18Z"
+    }
+  },
+  {
+    "label": "b-rollback",
+    "repository": "KushOleks/withlist-api",
+    "run_id": 46824684336,
+    "url": "https://github.com/KushOleks/withlist-api/actions/runs/46824684336",
+    "trigger": "workflow_dispatch",
+    "workflow_head_sha": "1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+    "image_sha": "0de9558817ab13e4d17d5cbca2a012d2740b4632",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-api:sha-0de9558817ab13e4d17d5cbca2a012d2740b4632"
+    ],
+    "rollback": true,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "skipped"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "skipped"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-02T06:27:57Z",
+      "end": "2026-12-02T06:28:30Z"
+    }
+  },
+  {
+    "label": "b-restored",
+    "repository": "KushOleks/withlist-api",
+    "run_id": 46825071479,
+    "url": "https://github.com/KushOleks/withlist-api/actions/runs/46825071479",
+    "trigger": "workflow_dispatch",
+    "workflow_head_sha": "1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+    "image_sha": "1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-api:sha-1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+      "ghcr.io/kusholeks/wishlist-api:sha-1a0afb4437c229b36df2e84211bf78b0c23f6f34"
+    ],
+    "rollback": false,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "success"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-02T06:30:50Z",
+      "end": "2026-12-02T06:31:26Z"
+    }
+  },
+  {
+    "label": "c-forward",
+    "repository": "KushOleks/withlist-api",
+    "run_id": 46825860996,
+    "url": "https://github.com/KushOleks/withlist-api/actions/runs/46825860996",
+    "trigger": "workflow_run",
+    "workflow_head_sha": "d91f8a115a66f808035c0f68bc5a3cbdc965d9cd",
+    "image_sha": "d91f8a115a66f808035c0f68bc5a3cbdc965d9cd",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-api:sha-d91f8a115a66f808035c0f68bc5a3cbdc965d9cd",
+      "ghcr.io/kusholeks/wishlist-api:sha-d91f8a115a66f808035c0f68bc5a3cbdc965d9cd"
+    ],
+    "rollback": false,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "success"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-02T06:38:05Z",
+      "end": "2026-12-02T06:38:44Z"
+    }
+  },
+  {
+    "label": "c-rollback",
+    "repository": "KushOleks/withlist-api",
+    "run_id": 46826467028,
+    "url": "https://github.com/KushOleks/withlist-api/actions/runs/46826467028",
+    "trigger": "workflow_dispatch",
+    "workflow_head_sha": "d91f8a115a66f808035c0f68bc5a3cbdc965d9cd",
+    "image_sha": "1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-api:sha-1a0afb4437c229b36df2e84211bf78b0c23f6f34"
+    ],
+    "rollback": true,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "skipped"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "skipped"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-02T06:41:03Z",
+      "end": "2026-12-02T06:41:37Z"
+    }
+  },
+  {
+    "label": "ui-initial",
+    "repository": "KushOleks/wishlist-ui",
+    "run_id": 46735443030,
+    "url": "https://github.com/KushOleks/wishlist-ui/actions/runs/46735443030",
+    "trigger": "workflow_dispatch",
+    "workflow_head_sha": "df3caf717e7d38bef21fbb3fd6716884a1051031",
+    "image_sha": "df3caf717e7d38bef21fbb3fd6716884a1051031",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-ui:sha-df3caf717e7d38bef21fbb3fd6716884a1051031",
+      "ghcr.io/kusholeks/wishlist-ui:sha-df3caf717e7d38bef21fbb3fd6716884a1051031"
+    ],
+    "rollback": false,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "not applicable (UI)"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-01T20:16:39Z",
+      "end": "2026-12-01T20:16:42Z"
+    }
+  },
+  {
+    "label": "ui-final",
+    "repository": "KushOleks/wishlist-ui",
+    "run_id": 46826099677,
+    "url": "https://github.com/KushOleks/wishlist-ui/actions/runs/46826099677",
+    "trigger": "workflow_run",
+    "workflow_head_sha": "60a27a41b15cfd0531daafab5e1671d4986bfc87",
+    "image_sha": "60a27a41b15cfd0531daafab5e1671d4986bfc87",
+    "image_occurrences_in_logs": [
+      "ghcr.io/kusholeks/wishlist-ui:sha-60a27a41b15cfd0531daafab5e1671d4986bfc87",
+      "ghcr.io/kusholeks/wishlist-ui:sha-60a27a41b15cfd0531daafab5e1671d4986bfc87"
+    ],
+    "rollback": false,
+    "approvals": [
+      {
+        "user": "Porchuk",
+        "state": "approved",
+        "environments": [
+          "production"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Resolve immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Migrate and deploy staging",
+        "conclusion": "success"
+      },
+      {
+        "name": "Approve, migrate and deploy production",
+        "conclusion": "success",
+        "migration": "not applicable (UI)"
+      }
+    ],
+    "production_change_window": {
+      "start": "2026-12-02T06:39:10Z",
+      "end": "2026-12-02T06:39:34Z"
+    }
+  }
+]

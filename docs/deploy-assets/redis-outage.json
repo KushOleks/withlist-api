@@ -1,0 +1,62 @@
+{
+  "revision": "1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+  "fault": "wrong Redis password in staging API only",
+  "configuration_redeploy": "intentional, before observation; not counted as an outage restart",
+  "same_process_start": true,
+  "probes": [
+    {
+      "at": "2026-12-02T06:23:10.013176+00:00",
+      "health_http": 200,
+      "list_http": 200,
+      "redis": "unhealthy",
+      "started_at": "2026-12-02T06:23:00.128428Z",
+      "wishlist_count": 1
+    },
+    {
+      "at": "2026-12-02T06:23:16.014248+00:00",
+      "health_http": 200,
+      "list_http": 200,
+      "redis": "unhealthy",
+      "started_at": "2026-12-02T06:23:00.128428Z",
+      "wishlist_count": 1
+    },
+    {
+      "at": "2026-12-02T06:23:21.818306+00:00",
+      "health_http": 200,
+      "list_http": 200,
+      "redis": "unhealthy",
+      "started_at": "2026-12-02T06:23:00.128428Z",
+      "wishlist_count": 1
+    },
+    {
+      "at": "2026-12-02T06:23:27.508947+00:00",
+      "health_http": 200,
+      "list_http": 200,
+      "redis": "unhealthy",
+      "started_at": "2026-12-02T06:23:00.128428Z",
+      "wishlist_count": 1
+    },
+    {
+      "at": "2026-12-02T06:23:33.417797+00:00",
+      "health_http": 200,
+      "list_http": 200,
+      "redis": "unhealthy",
+      "started_at": "2026-12-02T06:23:00.128428Z",
+      "wishlist_count": 1
+    },
+    {
+      "at": "2026-12-02T06:23:39.016747+00:00",
+      "health_http": 200,
+      "list_http": 200,
+      "redis": "unhealthy",
+      "started_at": "2026-12-02T06:23:00.128428Z",
+      "wishlist_count": 1
+    }
+  ],
+  "recovery": {
+    "status": "healthy",
+    "redis": "healthy",
+    "started_at": "2026-12-02T06:24:36.914353Z",
+    "timestamp": "2026-12-02T06:24:45.079040"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "label": "b-rollback",
+  "api_revision": "0de9558817ab13e4d17d5cbca2a012d2740b4632",
+  "schema_revision": "lab06_read_notes",
+  "columns": [
+    "description",
+    "notes"
+  ],
+  "created_id": 5,
+  "api_read_write": true,
+  "stored_values_match": true,
+  "schema_downgrade": false
+}

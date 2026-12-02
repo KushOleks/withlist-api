@@ -1,0 +1,59 @@
+{
+  "method": "HTTP GET /wishlists/1 approximately every 5 seconds from local Mac; this is sampled evidence, not an uptime guarantee",
+  "total_samples": 666,
+  "total_failures": 5,
+  "controlled_change_windows": [
+    {
+      "label": "a-forward",
+      "start": "2026-12-01T20:45:51Z",
+      "end": "2026-12-01T20:46:30Z",
+      "samples": 8,
+      "failures": 0
+    },
+    {
+      "label": "a-rollback",
+      "start": "2026-12-01T20:49:23Z",
+      "end": "2026-12-01T20:49:57Z",
+      "samples": 7,
+      "failures": 0
+    },
+    {
+      "label": "b-forward",
+      "start": "2026-12-02T06:25:41Z",
+      "end": "2026-12-02T06:26:18Z",
+      "samples": 7,
+      "failures": 0
+    },
+    {
+      "label": "b-rollback",
+      "start": "2026-12-02T06:27:57Z",
+      "end": "2026-12-02T06:28:30Z",
+      "samples": 6,
+      "failures": 0
+    },
+    {
+      "label": "b-restored",
+      "start": "2026-12-02T06:30:50Z",
+      "end": "2026-12-02T06:31:26Z",
+      "samples": 7,
+      "failures": 0
+    },
+    {
+      "label": "c-forward",
+      "start": "2026-12-02T06:38:05Z",
+      "end": "2026-12-02T06:38:44Z",
+      "samples": 7,
+      "failures": 0
+    },
+    {
+      "label": "c-rollback",
+      "start": "2026-12-02T06:41:03Z",
+      "end": "2026-12-02T06:41:37Z",
+      "samples": 7,
+      "failures": 0
+    }
+  ],
+  "all_controlled_windows_have_samples": true,
+  "controlled_failures": 0,
+  "limitations": "Initial timeout and overnight/network errors remain in raw data; gaps while the Mac was paused are not treated as successful probes."
+}

@@ -1,0 +1,13 @@
+{
+  "label": "b-forward",
+  "api_revision": "1a0afb4437c229b36df2e84211bf78b0c23f6f34",
+  "schema_revision": "lab06_read_notes",
+  "columns": [
+    "description",
+    "notes"
+  ],
+  "created_id": 4,
+  "api_read_write": true,
+  "stored_values_match": true,
+  "schema_downgrade": false
+}

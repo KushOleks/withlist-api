@@ -2,9 +2,11 @@
 
 ## Стан виконання
 
-Хмарні API/UI staging і production працюють; перші конвеєри пройшли staging,
-схвалення Porchuk і production. Відкат, перевірка відмови staging Redis та серія
-expand/contract оформлюються окремими наступними релізами.
+Проведено всі 6 основних завдань і 5 бонусних перевірок. API/UI розгорнуті
+в staging та production; доставка, незалежні approvals, відкати, відновлення даних,
+відмова Redis та триетапний expand/contract мають фактичні докази нижче.
+Актуальний SHA API: `/version`; UI: `/version.json`. Підсумкова доставка main
+повертає code release C після контрольного rollback C→B.
 
 | Середовище | UI | API |
 | --- | --- | --- |
@@ -40,13 +42,36 @@ alembic current
 alembic check
 ```
 
-Для старої локальної БД з лабораторної №5: спершу зробити резервну копію,
-перевірити всі таблиці/колонки/індекси, nullable й зовнішні ключі проти моделей.
-Якщо схема вже відповідає head, виконати `alembic stamp 097b917cc3f3`, потім
-`alembic check`. Stamp тільки записує ревізію, не створює й не змінює таблиць.
-Якщо є відмінності — спершу узгодити схему окремою міграцією; stamp навмання заборонений.
-Історію виправлено для навчального baseline; у спільному production з іншою
-історією таку зміну не слід застосовувати без звірки схеми та плану переходу.
+### Перехід локальної БД лабораторної №5 без втрати даних
+
+Старі таблиці мають відповідати **baseline 097b917cc3f3**, а не фінальному head:
+чотири прикладні таблиці, `users.full_name` nullable, SQL `wishlists.description`
+ще існує, `notes` ще немає. Звірити типи, nullability, defaults, індекси й FK з
+першими двома міграціями. Перед діями зробити приватний pg_dump і перевірити його.
+Якщо є відмінності, спершу узгодити їх окремою міграцією — stamp навмання заборонений.
+
+Для підтвердженого baseline без alembic_version:
+
+```bash
+# Із кореня API; .env.lab05 — наявна локальна конфігурація, не cloud-секрети.
+# Спершу збережіть pg_dump поза Git. Не використовуйте down -v.
+docker compose --env-file .env.lab05 -f compose.yaml stop api
+docker compose --env-file .env.lab05 -f compose.yaml build api
+docker compose --env-file .env.lab05 -f compose.yaml run --rm --no-deps api alembic stamp 097b917cc3f3
+docker compose --env-file .env.lab05 -f compose.yaml run --rm --no-deps api alembic upgrade head
+docker compose --env-file .env.lab05 -f compose.yaml run --rm --no-deps api alembic check
+docker compose --env-file .env.lab05 -f compose.yaml up -d --build api ui
+```
+
+Stamp тільки записує вже наявний baseline. Upgrade потім додає/backfill notes,
+проводить cutover і прибирає дубль description. Старий локальний API зупиняється
+до contract: він ще використовує стару колонку. Том і дані PostgreSQL зберігаються.
+Якщо alembic_version уже є, спершу перевірити `alembic current`, не перезаписувати
+її без аналізу. Виправлена початкова історія — навчальний baseline; для сторонньої
+production-історії потрібен окремий план узгодження.
+
+Для нової порожньої локальної БД: підняти postgres/redis, виконати `run --rm api
+alembic upgrade head`, потім підняти API/UI. Застосунок більше не створює схему сам.
 
 ## 3. API
 
@@ -83,6 +108,7 @@ main → lint/tests/build → GHCR sha-<40-symbol SHA>
 ```
 
 GitHub environments: staging, production. У кожному зберігаються:
+
 - secret `RENDER_DEPLOY_HOOK`;
 - secret `MIGRATION_DATABASE_URL` тільки для API (прямий URL власника);
 - variable `SERVICE_URL` — публічна HTTPS-адреса відповідного сервісу.
@@ -110,17 +136,35 @@ Downgrade схеми не виконується; сумісність попе�
 Пул API обмежено DB_POOL_SIZE=3 і DB_MAX_OVERFLOW=2. Один worker × (3+2) ×
 одна копія = максимум 5 клієнтських з'єднань на середовище. Staging і production
 мають різні Neon-проєкти. Пулер зменшує кількість фізичних серверних сесій,
-але не скасовує клієнтського бюджету. Ліміт тарифу й фактичний pg_settings
-фіксуються окремо після налаштування compute.
+але не скасовує клієнтського бюджету. При перекритті старої й нової копій під час
+rollout консервативний максимум — 2 × 5 = 10, плюс 1 direct-сесія міграції.
+На момент виміру Neon показав max_connections=901; для мінімального 0,25 CU
+[документація Neon](https://neon.com/docs/connect/connection-pooling) вказує 112,
+із яких 7 зарезервовані: навіть бюджет 11 менший за 105 доступних. Пулер приймає
+до 10 000 клієнтів, але це не 10 000 одночасних SQL-транзакцій.
 
 `scripts/provision-app-role.py` створює wishlist_app з правами DML і sequence usage;
 міграції працюють власником, застосунок — окремою роллю без DDL. Новий пароль
 передається через APP_DB_PASSWORD, скрипт відмовляється неявно змінювати наявний.
 
-Ще потрібні хмарні докази: staging→approval→production з однаковими SHA,
-проведений rollback, backup/restore з кількістю рядків та найновішими ID/created_at,
-замір часу відновлення, відключення/повернення staging Redis та expand/contract
-за кілька production-релізів з відкатом на один реліз назад.
+### Перевірка без Redis
+
+[Реальний хмарний журнал](docs/deploy-assets/redis-outage.json): 2 грудня 2026 року
+в staging API тимчасово збережено неправильний пароль Redis. Після дозволеного
+redeploy шість проб за приблизно 30 с повернули HTTP 200 для `/health` та
+`/wishlists`, `redis=unhealthy`; `started_at` однаковий у всіх пробах. Додаткових
+рестартів під час спостереження не було. Навмисний початковий redeploy для зміни
+конфігурації не приховується і не рахується відмовою від Redis.
+Правильний пароль повернуто, повторний redeploy відновив `redis=healthy` —
+результат у полі recovery того самого JSON. Production під час цієї перевірки
+не змінювався.
+
+Відтворення спостережень після контрольної зміни конфігурації:
+
+```bash
+# RELEASE_SHA — потрібний повний SHA; SERVICE_URL — staging HTTPS URL.
+python scripts/check-redis-outage.py
+```
 
 ## Зафіксовані хмарні перевірки
 
@@ -188,4 +232,57 @@ C видаляє стару SQL-колонку description та тимчасов
 Реліз B уже працює тільки з notes, тому залишається придатним після contract.
 Rollback C→B не змінює схему; A та початковий образ після C відкочувати не можна.
 JSON поле description збережено — UI не потребує синхронного релізу.
-Злиття C дозволене тільки після фактичного rollout B і перевірки B→A→B.
+Цю передумову виконано: rollout B та цикл B→A→B підтверджені нижче.
+
+## Завершений expand/contract та історія відкатів
+
+| Реліз | SHA образу API | Розгортання | Відкат на один реліз назад |
+| --- | --- | --- | --- |
+| A: expand | `0de9558817ab13e4d17d5cbca2a012d2740b4632` | [run](https://github.com/KushOleks/withlist-api/actions/runs/46740372821) | [A → початковий](https://github.com/KushOleks/withlist-api/actions/runs/46741842192) |
+| B: cutover | `1a0afb4437c229b36df2e84211bf78b0c23f6f34` | [run](https://github.com/KushOleks/withlist-api/actions/runs/46742809312) | [B → A](https://github.com/KushOleks/withlist-api/actions/runs/46824684336), [повернення B](https://github.com/KushOleks/withlist-api/actions/runs/46825071479) |
+| C: contract | `d91f8a115a66f808035c0f68bc5a3cbdc965d9cd` | [run](https://github.com/KushOleks/withlist-api/actions/runs/46825860996) | [C → B](https://github.com/KushOleks/withlist-api/actions/runs/46826467028) |
+
+Кожен production job схвалено Porchuk після запуску KushOleks. При rollback крок
+міграції skipped — це підтверджено у [машинній історії](docs/deploy-assets/delivery-history.json),
+зібраній з GitHub API та фактично надрукованих image references у логах.
+[Фінальна UI-доставка](https://github.com/KushOleks/wishlist-ui/actions/runs/46826099677)
+використала `60a27a41b15cfd0531daafab5e1671d4986bfc87` в обох середовищах.
+
+Читання і створення нових записів через HTTPS перевірено для кожного стану:
+[A](docs/deploy-assets/compatibility-a-forward.json),
+[rollback A](docs/deploy-assets/compatibility-a-rollback.json),
+[B](docs/deploy-assets/compatibility-b-forward.json),
+[rollback B](docs/deploy-assets/compatibility-b-rollback.json),
+[повернення B](docs/deploy-assets/compatibility-b-restored.json),
+[C](docs/deploy-assets/compatibility-c-forward.json),
+[rollback C](docs/deploy-assets/compatibility-c-rollback.json).
+Після C→B схема залишилася lab06_contract_notes, SQL description відсутня, а
+читання/запис B працюють. Перевірка виконується [скриптом](scripts/check-release-compatibility.py)
+з приватними env SERVICE_URL, DEMO_EMAIL, DEMO_PASSWORD, MIGRATION_DATABASE_URL.
+[Схема](docs/deploy-assets/schema-final.json) та [alembic check](docs/deploy-assets/schema-final-check.txt)
+підтверджують відповідність фінальним моделям C.
+
+### Межі доказу доступності
+
+[Сирі проби](docs/deploy-assets/availability.jsonl) і
+[підсумок](docs/deploy-assets/availability-summary.json) збережені без вилучення помилок.
+У семи контрольованих інтервалах production migration/deploy/rollback є **49 проб,
+усі HTTP 200** для реального wishlist. Це вибірковий моніторинг приблизно раз на 5 с,
+не математична гарантія відсутності коротшого збою.
+За весь журнал — 666 проб і 5 таймаутів/мережевих помилок поза цими інтервалами;
+нічні паузи Mac утворили прогалини даних. Їх не зараховано як успішні перевірки.
+Render Free не надає гарантії zero-downtime; тут доведена сумісність зміни схеми,
+успішні сусідні rollback та спостережувана доступність під час контрольованих кроків.
+Тимчасовий probe після перевірок зупинено.
+
+## Що показати на захисті
+
+1. Цю таблицю середовищ і відкритий UI з реальним wishlist.
+2. Alembic: порожній baseline до виправлення, повна початкова міграція,
+   три ревізії expand/cutover/contract і фінальний schema check.
+3. Actions delivery: staging success → Porchuk approved → production,
+   однаковий image SHA; потім rollback job зі skipped migration.
+4. redis-outage.json: unhealthy кеш, HTTP 200, той самий started_at, потім recovery.
+5. backup-restore.json: counts/latest збігаються; час і pg_attver-перетворення пояснені.
+6. database.py, роль wishlist_app та бюджет 5 steady / до 11 при rollout з міграцією;
+   UI runtime-config.js і nginx template як доказ одного образу.
