@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: wishlist
+resources:
+  - namespace.yaml
+  - config.yaml
+  - postgres.yaml
+  - redis.yaml
+  - api.yaml
+  - ui.yaml
+  - ingress.yaml
+  - policies.yaml
+  - scaling.yaml
+images:
+  - name: ghcr.io/kusholeks/wishlist-api
+    newTag: sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12
+  - name: ghcr.io/kusholeks/wishlist-ui
+    newTag: sha-60a27a41b15cfd0531daafab5e1671d4986bfc87

@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  labels: {app: wishlist, component: redis}
+spec:
+  selector: {app: wishlist, component: redis}
+  ports: [{name: redis, port: 6379, targetPort: redis}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels: {app: wishlist, component: redis}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: wishlist, component: redis}
+  template:
+    metadata:
+      labels: {app: wishlist, component: redis}
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4.2-alpine
+          command: [sh, -ec]
+          args: ['exec redis-server --save "" --appendonly no --requirepass "$REDIS_PASSWORD"']
+          env:
+            - {name: REDIS_PASSWORD, valueFrom: {secretKeyRef: {name: wishlist-secrets, key: REDIS_PASSWORD}}}
+            - {name: REDISCLI_AUTH, valueFrom: {secretKeyRef: {name: wishlist-secrets, key: REDIS_PASSWORD}}}
+          ports: [{name: redis, containerPort: 6379}]
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 64Mi}
+          readinessProbe:
+            exec: {command: [redis-cli, ping]}
+            periodSeconds: 5
+          livenessProbe:
+            exec: {command: [redis-cli, ping]}
+            periodSeconds: 10

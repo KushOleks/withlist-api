@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wishlist
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/KushOleks/withlist-api.git
+    targetRevision: main
+    path: k8s/gitops
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wishlist
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: api
+      jsonPointers: [/spec/replicas]

@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels: {app: wishlist, component: postgres}
+spec:
+  clusterIP: None
+  selector: {app: wishlist, component: postgres}
+  ports: [{name: postgres, port: 5432, targetPort: postgres}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels: {app: wishlist, component: postgres}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app: wishlist, component: postgres}
+  template:
+    metadata:
+      labels: {app: wishlist, component: postgres}
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: k3d-wishlist-agent-0
+      containers:
+        - name: postgres
+          image: postgres:18.1-bookworm
+          ports: [{name: postgres, containerPort: 5432}]
+          env:
+            - {name: POSTGRES_USER, value: wishlist_owner}
+            - {name: POSTGRES_DB, value: wishlist}
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: wishlist-secrets, key: POSTGRES_PASSWORD}}}
+            - {name: APP_PASSWORD, valueFrom: {secretKeyRef: {name: wishlist-secrets, key: APP_PASSWORD}}}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 384Mi}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, wishlist_owner, -d, wishlist]}
+            periodSeconds: 5
+          livenessProbe:
+            exec: {command: [pg_isready, -U, wishlist_owner, -d, wishlist]}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - name: init
+          configMap: {name: postgres-init}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels: {app: wishlist, component: postgres}
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources:
+          requests: {storage: 1Gi}

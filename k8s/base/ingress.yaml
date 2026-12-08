@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wishlist
+  labels: {app: wishlist, component: ingress}
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: wishlist.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: ui, port: {name: http}}
+    - host: api.wishlist.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: api, port: {name: http}}

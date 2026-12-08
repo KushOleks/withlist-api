@@ -75,3 +75,6 @@ htmlcov/
 # Private database backups
 *.dump
 *.backup
+
+# Private local Kubernetes credentials and tools
+.local/
