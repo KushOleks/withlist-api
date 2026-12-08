@@ -1,0 +1,4 @@
+NAME                    STATUS   ROLES                  AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION     CONTAINER-RUNTIME
+k3d-wishlist-agent-0    Ready    <none>                 39m   v1.33.6+k3s1   172.21.0.5    <none>        K3s v1.33.6+k3s1   6.12.67-linuxkit   containerd://2.1.5-k3s1.33
+k3d-wishlist-agent-1    Ready    <none>                 39m   v1.33.6+k3s1   172.21.0.4    <none>        K3s v1.33.6+k3s1   6.12.67-linuxkit   containerd://2.1.5-k3s1.33
+k3d-wishlist-server-0   Ready    control-plane,master   40m   v1.33.6+k3s1   172.21.0.3    <none>        K3s v1.33.6+k3s1   6.12.67-linuxkit   containerd://2.1.5-k3s1.33

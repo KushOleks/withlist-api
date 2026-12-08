@@ -35,7 +35,8 @@ scripts/k8s/down.sh
 
 **down видаляє весь навчальний кластер та його локальні дані PostgreSQL.** Приватний файл
 паролів залишається, щоб повторний up був відтворюваним. Час першого холодного запуску —
-743 с, включно із завантаженням образів; повторне створення з нуля вимірюється окремо.
+743 с, включно із завантаженням образів; повторне видалення та створення з нуля разом із Argo Core — **136 с**.
+Доказ: `recreate-time.json` і `recreate.txt`; це результат цього Mac і мережі, не гарантований час.
 Доказ трьох нод: `docs/k8s-assets/nodes.txt`.
 
 ## 2. Дані та Secret
@@ -208,6 +209,19 @@ Ctrl+C завершує probe й записує summary із числом усі
 Bot не обходить захист main і не схвалює власні зміни. Manifest-only коміти не створюють
 нескінченний цикл нових image proposals. workflow_dispatch дозволяє запропонувати вже опублікований SHA.
 
+Перевірений повний шлях: API CI 48100432525 опублікував sha-0b12a491…; ручний
+запуск того самого proposal workflow 48101060800 перевірив образ і створив bot-коміт bfce52a4…;
+PR №18 пройшов required CI та Approve Porchuk, merge aa926f5… . Argo сам забрав main,
+виконав PreSync й оновив API до цього образу: gitops-synced.json, gitops-version.json.
+Цей контрольний запуск мав event=workflow_dispatch; автоматична гілка workflow_run
+для змін runtime налаштована, але її не видаємо за окремо проведений runtime-release тест.
+
+Додатково реально показано drift після undo: auto-sync тимчасово призупинено,
+Git бажав 0b12a491…, а живий API повернувся на 304fbc9… . 3461 запит без помилок.
+Для постійного rollback треба PR із попереднім SHA в обох kustomization.
+Це був демонстраційний відкат: auto-sync відновлено, Argo повернув бажаний Git-образ 0b12a491… .
+Доказ: gitops-rollback-drift.json, gitops-rollback.summary.json, gitops-resumed.json.
+
 Кластер робить вихідне з'єднання до GitHub; GitHub не потрібно підключатися до Mac з інтернету.
 HPA керує replicas: Argo ігнорує це поле та використовує RespectIgnoreDifferences.
 
@@ -228,6 +242,8 @@ rolling update дав 0 помилок із 15 187 запитів. Обидва 
 
 Реальний HTTP load підняв API з 2 до 4 копій (hpa-high.json, hpa-events.txt),
 після завершення навантаження HPA автоматично повернувся до 2 (hpa-low.json, hpa-after.txt).
+У low snapshot desiredReplicas=2, currentReplicas ще 3; pods показують дві Running і одну
+Terminating — статус контролера й завершення pod оновлюються асинхронно.
 CPU target=70%, min=2, max=4; request API=100m, тому ціль приблизно 70m на копію.
 metrics-server вбудований у k3s. Після зняття навантаження враховується 60-секундне вікно scaleDown.
 
@@ -242,6 +258,70 @@ metrics-server вбудований у k3s. Після зняття навант
 наявність API pod на server-0 й виконали drain: 0 помилок із 3114 запитів. PostgreSQL,
 Traefik та CoreDNS у цьому ізольованому тесті були на інших нодах. Після тесту minReplicas=2 відновлено.
 PDB не гарантує доступність при раптовій відмові ноди або OOM.
+
+## Команди для повторення перевірок
+
+У кожному терміналі: `export KUBECONFIG="$PWD/.local/k8s/kubeconfig"`.
+В окремому терміналі запустити probe; зупинити Ctrl+C після відновлення сервісу.
+Усі команди нижче стосуються лише disposable k3d-wishlist, не Render.
+
+```bash
+# Під навантаженням: 8 клієнтів, інтервал 0,01 с між їх запитами.
+python3 scripts/k8s/probe.py --output .local/k8s/load.jsonl --threads 8 --interval 0.01 --path /version
+# В іншому терміналі:
+NEW_IMAGE=ghcr.io/kusholeks/wishlist-api:sha-d91f8a115a66f808035c0f68bc5a3cbdc965d9cd
+scripts/k8s/migrate.sh "$NEW_IMAGE"
+kubectl -n wishlist set image deployment/api "api=$NEW_IMAGE"
+kubectl -n wishlist rollout status deployment/api
+kubectl -n wishlist rollout undo deployment/api
+kubectl -n wishlist rollout status deployment/api
+
+# Лише одна копія API:
+kubectl -n wishlist get pods -l component=api
+kubectl -n wishlist delete pod <одне-конкретне-ім’я>
+
+# Redis outage та повернення:
+kubectl -n wishlist scale deployment/redis --replicas=0
+kubectl -n wishlist get pods -l component=api
+kubectl -n wishlist scale deployment/redis --replicas=1
+
+# Обов'язково не менше 6 хвилин. Під час очікування дивитися nodes/pods/events.
+docker stop k3d-wishlist-agent-0
+sleep 360
+kubectl -n wishlist get pods -o wide
+docker start k3d-wishlist-agent-0
+
+# Валідний OOM-контроль: request теж зменшений, інакше API Kubernetes відхилить зміну.
+kubectl -n wishlist set resources deployment/api --requests=cpu=100m,memory=8Mi --limits=cpu=500m,memory=16Mi
+kubectl -n wishlist get pods -l component=api -o json
+# Повернути requests/limits та інші параметри до Git:
+kubectl apply -k k8s/base
+```
+
+Коли Argo активний, спочатку призупинити auto-sync для навчальної зміни, інакше selfHeal
+поверне Git-стан. Після тесту відновити канонічну Application:
+
+```bash
+kubectl -n argocd patch application/wishlist --type=merge -p '{"spec":{"syncPolicy":{"automated":null}}}'
+# ... навчальний експеримент ...
+kubectl apply -f k8s/cluster/argocd-application.yaml
+kubectl -n argocd annotate application/wishlist argocd.argoproj.io/refresh=hard --overwrite
+```
+
+NetworkPolicy можна повторити окремим pod; пароль йому не передається, перевіряється саме TCP:
+
+```bash
+kubectl apply -f k8s/tests/network-outsider.yaml
+kubectl -n wishlist wait --for=condition=Ready pod/network-outsider --timeout=120s
+kubectl -n wishlist exec network-outsider -- python -c 'import socket; socket.create_connection(("postgres",5432),timeout=2)'
+kubectl -n wishlist exec network-outsider -- python -c 'import socket; socket.create_connection(("redis",6379),timeout=2)'
+# Ті самі команди з deployment/api успішні.
+kubectl -n wishlist delete pod network-outsider
+```
+
+Для демонстраційного входу після нового порожнього кластера:
+`python3 scripts/k8s/demo.py`. Він створює користувача й wishlist через справжній Ingress API.
+Пароль залишається у приватному `.local/k8s/demo.json`; у Git і CI-логи не виводиться.
 
 ## Акаунти та демонстрація
 

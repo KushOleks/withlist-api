@@ -1,0 +1,7 @@
+{
+  "deleted_at_epoch": 1796745647,
+  "working_at_epoch": 1796745783,
+  "delete_and_up_seconds": 136,
+  "command": "scripts/k8s/down.sh && scripts/k8s/up.sh",
+  "includes": "new three-node cluster, local data services, migrations, ingress smoke, Argo Core install"
+}

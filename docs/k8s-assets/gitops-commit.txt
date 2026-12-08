@@ -1,0 +1,11 @@
+commit bfce52a4d4866ef6412845c2c983bc561ebe8c2b
+Author:     github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+AuthorDate: Tue Dec 8 16:03:18 2026 +0000
+Commit:     github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+CommitDate: Tue Dec 8 16:03:18 2026 +0000
+
+    chore(k8s): propose API sha-0b12a4919d9f12a0b4694fcafae75debff187849
+
+ k8s/base/kustomization.yaml   | 2 +-
+ k8s/gitops/kustomization.yaml | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)

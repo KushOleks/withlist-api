@@ -1,0 +1,482 @@
+{
+    "apiVersion": "argoproj.io/v1alpha1",
+    "kind": "Application",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{},\"labels\":{\"app\":\"wishlist\",\"component\":\"gitops\"},\"name\":\"wishlist\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"wishlist\",\"server\":\"https://kubernetes.default.svc\"},\"ignoreDifferences\":[{\"group\":\"apps\",\"jsonPointers\":[\"/spec/replicas\"],\"kind\":\"Deployment\",\"name\":\"api\"}],\"project\":\"wishlist\",\"source\":{\"path\":\"k8s/gitops\",\"repoURL\":\"https://github.com/KushOleks/withlist-api.git\",\"targetRevision\":\"main\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"syncOptions\":[\"RespectIgnoreDifferences=true\"]}}}\n"
+        },
+        "creationTimestamp": "2026-12-08T16:03:03Z",
+        "generation": 34,
+        "labels": {
+            "app": "wishlist",
+            "component": "gitops"
+        },
+        "name": "wishlist",
+        "namespace": "argocd",
+        "resourceVersion": "2038",
+        "uid": "e08b6e0b-3ca5-4ad0-bf30-117a60c13baf"
+    },
+    "spec": {
+        "destination": {
+            "namespace": "wishlist",
+            "server": "https://kubernetes.default.svc"
+        },
+        "ignoreDifferences": [
+            {
+                "group": "apps",
+                "jsonPointers": [
+                    "/spec/replicas"
+                ],
+                "kind": "Deployment",
+                "name": "api"
+            }
+        ],
+        "project": "wishlist",
+        "source": {
+            "path": "k8s/gitops",
+            "repoURL": "https://github.com/KushOleks/withlist-api.git",
+            "targetRevision": "main"
+        },
+        "syncPolicy": {
+            "automated": {
+                "prune": true,
+                "selfHeal": true
+            },
+            "syncOptions": [
+                "RespectIgnoreDifferences=true"
+            ]
+        }
+    },
+    "status": {
+        "controllerNamespace": "argocd",
+        "health": {
+            "lastTransitionTime": "2026-12-08T16:39:25Z",
+            "status": "Healthy"
+        },
+        "history": [
+            {
+                "deployStartedAt": "2026-12-08T16:03:09Z",
+                "deployedAt": "2026-12-08T16:03:25Z",
+                "id": 0,
+                "initiatedBy": {
+                    "automated": true
+                },
+                "revision": "0b12a4919d9f12a0b4694fcafae75debff187849",
+                "source": {
+                    "path": "k8s/gitops",
+                    "repoURL": "https://github.com/KushOleks/withlist-api.git",
+                    "targetRevision": "main"
+                }
+            },
+            {
+                "deployStartedAt": "2026-12-08T16:38:07Z",
+                "deployedAt": "2026-12-08T16:38:31Z",
+                "id": 1,
+                "initiatedBy": {
+                    "automated": true
+                },
+                "revision": "aa926f5d547870290e422b74bbb31320d0830960",
+                "source": {
+                    "path": "k8s/gitops",
+                    "repoURL": "https://github.com/KushOleks/withlist-api.git",
+                    "targetRevision": "main"
+                }
+            }
+        ],
+        "operationState": {
+            "finishedAt": "2026-12-08T16:38:31Z",
+            "message": "successfully synced (all tasks run)",
+            "operation": {
+                "initiatedBy": {
+                    "automated": true
+                },
+                "retry": {
+                    "limit": 5
+                },
+                "sync": {
+                    "prune": true,
+                    "revision": "aa926f5d547870290e422b74bbb31320d0830960",
+                    "source": {
+                        "path": "k8s/gitops",
+                        "repoURL": "https://github.com/KushOleks/withlist-api.git",
+                        "targetRevision": "main"
+                    },
+                    "syncOptions": [
+                        "RespectIgnoreDifferences=true"
+                    ]
+                }
+            },
+            "phase": "Succeeded",
+            "startedAt": "2026-12-08T16:38:07Z",
+            "syncResult": {
+                "resources": [
+                    {
+                        "group": "",
+                        "hookPhase": "Succeeded",
+                        "kind": "Namespace",
+                        "message": "namespace/wishlist unchanged",
+                        "name": "wishlist",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "PreSync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "batch",
+                        "hookPhase": "Succeeded",
+                        "hookType": "PreSync",
+                        "images": [
+                            "ghcr.io/kusholeks/wishlist-api:sha-0b12a4919d9f12a0b4694fcafae75debff187849"
+                        ],
+                        "kind": "Job",
+                        "message": "Reached expected number of succeeded pods",
+                        "name": "wishlist-migration",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "PreSync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "networking.k8s.io",
+                        "hookPhase": "Running",
+                        "kind": "NetworkPolicy",
+                        "message": "networkpolicy.networking.k8s.io/data-ingress unchanged",
+                        "name": "data-ingress",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "policy",
+                        "hookPhase": "Running",
+                        "kind": "PodDisruptionBudget",
+                        "message": "poddisruptionbudget.policy/api configured",
+                        "name": "api",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "",
+                        "hookPhase": "Running",
+                        "kind": "ConfigMap",
+                        "message": "configmap/api-config unchanged",
+                        "name": "api-config",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "",
+                        "hookPhase": "Running",
+                        "kind": "ConfigMap",
+                        "message": "configmap/postgres-init unchanged",
+                        "name": "postgres-init",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "",
+                        "hookPhase": "Running",
+                        "kind": "ConfigMap",
+                        "message": "configmap/ui-config unchanged",
+                        "name": "ui-config",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "",
+                        "hookPhase": "Running",
+                        "kind": "Service",
+                        "message": "service/ui unchanged",
+                        "name": "ui",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "",
+                        "hookPhase": "Running",
+                        "kind": "Service",
+                        "message": "service/postgres unchanged",
+                        "name": "postgres",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "",
+                        "hookPhase": "Running",
+                        "kind": "Service",
+                        "message": "service/api unchanged",
+                        "name": "api",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "",
+                        "hookPhase": "Running",
+                        "kind": "Service",
+                        "message": "service/redis unchanged",
+                        "name": "redis",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "hookPhase": "Running",
+                        "images": [
+                            "ghcr.io/kusholeks/wishlist-api:sha-0b12a4919d9f12a0b4694fcafae75debff187849"
+                        ],
+                        "kind": "Deployment",
+                        "message": "deployment.apps/api configured",
+                        "name": "api",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "hookPhase": "Running",
+                        "images": [
+                            "redis:7.4.2-alpine"
+                        ],
+                        "kind": "Deployment",
+                        "message": "deployment.apps/redis unchanged",
+                        "name": "redis",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "apps",
+                        "hookPhase": "Running",
+                        "images": [
+                            "ghcr.io/kusholeks/wishlist-ui:sha-60a27a41b15cfd0531daafab5e1671d4986bfc87"
+                        ],
+                        "kind": "Deployment",
+                        "message": "deployment.apps/ui unchanged",
+                        "name": "ui",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "autoscaling",
+                        "hookPhase": "Running",
+                        "kind": "HorizontalPodAutoscaler",
+                        "message": "horizontalpodautoscaler.autoscaling/api unchanged",
+                        "name": "api",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v2"
+                    },
+                    {
+                        "group": "apps",
+                        "hookPhase": "Running",
+                        "images": [
+                            "postgres:18.1-bookworm"
+                        ],
+                        "kind": "StatefulSet",
+                        "message": "statefulset.apps/postgres configured",
+                        "name": "postgres",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    },
+                    {
+                        "group": "networking.k8s.io",
+                        "hookPhase": "Running",
+                        "kind": "Ingress",
+                        "message": "ingress.networking.k8s.io/wishlist unchanged",
+                        "name": "wishlist",
+                        "namespace": "wishlist",
+                        "status": "Synced",
+                        "syncPhase": "Sync",
+                        "version": "v1"
+                    }
+                ],
+                "revision": "aa926f5d547870290e422b74bbb31320d0830960",
+                "source": {
+                    "path": "k8s/gitops",
+                    "repoURL": "https://github.com/KushOleks/withlist-api.git",
+                    "targetRevision": "main"
+                }
+            }
+        },
+        "reconciledAt": "2026-12-08T16:38:31Z",
+        "resourceHealthSource": "appTree",
+        "resources": [
+            {
+                "kind": "ConfigMap",
+                "name": "api-config",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "kind": "ConfigMap",
+                "name": "postgres-init",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "kind": "ConfigMap",
+                "name": "ui-config",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "kind": "Namespace",
+                "name": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "kind": "Service",
+                "name": "api",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "kind": "Service",
+                "name": "postgres",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "kind": "Service",
+                "name": "redis",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "kind": "Service",
+                "name": "ui",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "group": "apps",
+                "kind": "Deployment",
+                "name": "api",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "group": "apps",
+                "kind": "Deployment",
+                "name": "redis",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "group": "apps",
+                "kind": "Deployment",
+                "name": "ui",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "group": "apps",
+                "kind": "StatefulSet",
+                "name": "postgres",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "group": "autoscaling",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "api",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v2"
+            },
+            {
+                "group": "networking.k8s.io",
+                "kind": "Ingress",
+                "name": "wishlist",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "group": "networking.k8s.io",
+                "kind": "NetworkPolicy",
+                "name": "data-ingress",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            },
+            {
+                "group": "policy",
+                "kind": "PodDisruptionBudget",
+                "name": "api",
+                "namespace": "wishlist",
+                "status": "Synced",
+                "version": "v1"
+            }
+        ],
+        "sourceHydrator": {},
+        "sourceType": "Kustomize",
+        "summary": {
+            "externalURLs": [
+                "http://api.wishlist.localhost/",
+                "http://wishlist.localhost/"
+            ]
+        },
+        "sync": {
+            "comparedTo": {
+                "destination": {
+                    "namespace": "wishlist",
+                    "server": "https://kubernetes.default.svc"
+                },
+                "ignoreDifferences": [
+                    {
+                        "group": "apps",
+                        "jsonPointers": [
+                            "/spec/replicas"
+                        ],
+                        "kind": "Deployment",
+                        "name": "api"
+                    }
+                ],
+                "source": {
+                    "path": "k8s/gitops",
+                    "repoURL": "https://github.com/KushOleks/withlist-api.git",
+                    "targetRevision": "main"
+                }
+            },
+            "revision": "aa926f5d547870290e422b74bbb31320d0830960",
+            "status": "Synced"
+        }
+    }
+}

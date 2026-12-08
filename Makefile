@@ -28,3 +28,7 @@ k8s-deploy:
 	./scripts/k8s/deploy.sh
 k8s-gitops:
 	./scripts/k8s/gitops.sh
+
+.PHONY: k8s-demo
+k8s-demo:
+	python3 scripts/k8s/demo.py

@@ -1,0 +1,19 @@
+NAME                                                  READY   STATUS      RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+pod/api-549dfd646d-29htv                              1/1     Running     0          52s   10.42.0.12   k3d-wishlist-agent-0    <none>           <none>
+pod/api-549dfd646d-pv7kn                              1/1     Running     0          62s   10.42.1.11   k3d-wishlist-agent-1    <none>           <none>
+pod/migrate-304fbc9aa86e3b972e456a-1796745706-2cnct   0/1     Completed   0          39m   10.42.2.6    k3d-wishlist-server-0   <none>           <none>
+pod/postgres-0                                        1/1     Running     0          39m   10.42.0.5    k3d-wishlist-agent-0    <none>           <none>
+pod/redis-595746d846-8wjln                            1/1     Running     0          39m   10.42.2.3    k3d-wishlist-server-0   <none>           <none>
+pod/ui-65b4b5f5d4-wcx6d                               1/1     Running     0          39m   10.42.1.5    k3d-wishlist-agent-1    <none>           <none>
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/api        ClusterIP   10.43.45.187    <none>        8000/TCP   39m   app=wishlist,component=api
+service/postgres   ClusterIP   None            <none>        5432/TCP   39m   app=wishlist,component=postgres
+service/redis      ClusterIP   10.43.253.148   <none>        6379/TCP   39m   app=wishlist,component=redis
+service/ui         ClusterIP   10.43.37.168    <none>        8080/TCP   39m   app=wishlist,component=ui
+
+NAME                                 CLASS     HOSTS                                       ADDRESS                            PORTS   AGE
+ingress.networking.k8s.io/wishlist   traefik   wishlist.localhost,api.wishlist.localhost   172.21.0.3,172.21.0.4,172.21.0.5   80      39m
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-0fbb3012-02a8-4169-a695-f8f0304b5a65   1Gi        RWO            local-path     <unset>                 39m   Filesystem

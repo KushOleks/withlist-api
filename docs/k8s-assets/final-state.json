@@ -1,0 +1,23 @@
+{
+  "verified_at": "2026-12-08T16:41:04.210544+00:00",
+  "api_version": {
+    "revision": "0b12a4919d9f12a0b4694fcafae75debff187849"
+  },
+  "health": {
+    "status": "healthy",
+    "redis": "healthy",
+    "started_at": "2026-12-08T16:40:05.059309Z",
+    "timestamp": "2026-12-08T16:41:04.145666"
+  },
+  "spa_http_status": 200,
+  "database_backed_wishlist_id": 1,
+  "argo": {
+    "sync": "Synced",
+    "health": "Healthy",
+    "revision": "aa926f5d547870290e422b74bbb31320d0830960",
+    "auto_sync": {
+      "prune": true,
+      "selfHeal": true
+    }
+  }
+}
