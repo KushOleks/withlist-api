@@ -6,4 +6,4 @@ resources:
   - migration.yaml
 images:
   - name: ghcr.io/kusholeks/wishlist-api
-    newTag: sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12
+    newTag: sha-0b12a4919d9f12a0b4694fcafae75debff187849
