@@ -1,0 +1,6 @@
+job.batch/migrate-ff5f0b2843623bdb3abf0e-1796741545 created
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+FAILED: Can't locate revision identified by 'lab06_contract_notes'
+ERROR [alembic.util.messaging] Can't locate revision identified by 'lab06_contract_notes'
+Migration failed; API Deployment was NOT applied.

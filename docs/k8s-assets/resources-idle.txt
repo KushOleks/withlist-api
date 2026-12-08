@@ -1,0 +1,6 @@
+POD                      NAME       CPU(cores)   MEMORY(bytes)   
+api-667667bcc8-bq5d5     api        35m          64Mi            
+api-667667bcc8-xzc42     api        36m          67Mi            
+postgres-0               postgres   26m          34Mi            
+redis-595746d846-5szbl   redis      13m          6Mi             
+ui-65b4b5f5d4-qqc7n      ui         1m           7Mi             

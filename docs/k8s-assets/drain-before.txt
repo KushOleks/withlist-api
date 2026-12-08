@@ -1,0 +1,4 @@
+NAME                   READY   STATUS    RESTARTS   AGE    IP           NODE                    NOMINATED NODE   READINESS GATES
+api-5b8b5846d4-54mhc   1/1     Running   0          93s    10.42.1.18   k3d-wishlist-agent-1    <none>           <none>
+api-5b8b5846d4-7wl98   1/1     Running   0          43s    10.42.2.17   k3d-wishlist-server-0   <none>           <none>
+api-5b8b5846d4-g7qsp   1/1     Running   0          103s   10.42.0.21   k3d-wishlist-agent-0    <none>           <none>

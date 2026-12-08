@@ -1,0 +1,9 @@
+{
+  "path": "/version",
+  "duration_seconds": 24.32,
+  "codes": {
+    "200": 443
+  },
+  "total": 443,
+  "failed": 0
+}

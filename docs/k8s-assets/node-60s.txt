@@ -1,0 +1,11 @@
+NAME                    STATUS     ROLES                  AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION     CONTAINER-RUNTIME
+k3d-wishlist-agent-0    NotReady   <none>                 18m   v1.33.6+k3s1   172.21.0.5    <none>        K3s v1.33.6+k3s1   6.12.67-linuxkit   containerd://2.1.5-k3s1.33
+k3d-wishlist-agent-1    Ready      <none>                 18m   v1.33.6+k3s1   172.21.0.4    <none>        K3s v1.33.6+k3s1   6.12.67-linuxkit   containerd://2.1.5-k3s1.33
+k3d-wishlist-server-0   Ready      control-plane,master   18m   v1.33.6+k3s1   172.21.0.3    <none>        K3s v1.33.6+k3s1   6.12.67-linuxkit   containerd://2.1.5-k3s1.33
+NAME                                              READY   STATUS      RESTARTS   AGE     IP           NODE                   NOMINATED NODE   READINESS GATES
+api-667667bcc8-vc77n                              0/1     Running     0          3m37s   10.42.1.7    k3d-wishlist-agent-1   <none>           <none>
+api-667667bcc8-xzc42                              1/1     Running     0          6m54s   10.42.0.7    k3d-wishlist-agent-0   <none>           <none>
+migrate-304fbc9aa86e3b972e456a-1796739992-nlcb7   0/1     Completed   0          7m21s   10.42.1.5    k3d-wishlist-agent-1   <none>           <none>
+postgres-0                                        1/1     Running     0          5m11s   10.42.0.9    k3d-wishlist-agent-0   <none>           <none>
+redis-595746d846-g7wbs                            1/1     Running     0          90s     10.42.0.10   k3d-wishlist-agent-0   <none>           <none>
+ui-65b4b5f5d4-qqc7n                               1/1     Running     0          6m54s   10.42.0.8    k3d-wishlist-agent-0   <none>           <none>

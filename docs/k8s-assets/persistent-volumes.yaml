@@ -1,0 +1,45 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: PersistentVolume
+  metadata:
+    annotations:
+      local.path.provisioner/selected-node: k3d-wishlist-agent-0
+      pv.kubernetes.io/provisioned-by: rancher.io/local-path
+    creationTimestamp: "2026-12-08T14:15:39Z"
+    finalizers:
+    - kubernetes.io/pv-protection
+    name: pvc-aa30fcd5-0766-44c5-bac3-6ce0e0873cae
+    resourceVersion: "830"
+    uid: 8f0636b9-6a8c-49f0-a1f5-ba3efce0bb5f
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 1Gi
+    claimRef:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: data-postgres-0
+      namespace: wishlist
+      resourceVersion: "580"
+      uid: aa30fcd5-0766-44c5-bac3-6ce0e0873cae
+    local:
+      path: /var/lib/rancher/k3s/storage/pvc-aa30fcd5-0766-44c5-bac3-6ce0e0873cae_wishlist_data-postgres-0
+    nodeAffinity:
+      required:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/hostname
+            operator: In
+            values:
+            - k3d-wishlist-agent-0
+    persistentVolumeReclaimPolicy: Delete
+    storageClassName: local-path
+    volumeMode: Filesystem
+  status:
+    lastPhaseTransitionTime: "2026-12-08T14:15:39Z"
+    phase: Bound
+kind: List
+metadata:
+  resourceVersion: ""

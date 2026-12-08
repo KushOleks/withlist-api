@@ -1,0 +1,7 @@
+NAME                                              READY   STATUS      RESTARTS   AGE     IP           NODE                   NOMINATED NODE   READINESS GATES
+api-667667bcc8-vc77n                              1/1     Running     0          2m36s   10.42.1.7    k3d-wishlist-agent-1   <none>           <none>
+api-667667bcc8-xzc42                              1/1     Running     0          5m53s   10.42.0.7    k3d-wishlist-agent-0   <none>           <none>
+migrate-304fbc9aa86e3b972e456a-1796739992-nlcb7   0/1     Completed   0          6m20s   10.42.1.5    k3d-wishlist-agent-1   <none>           <none>
+postgres-0                                        1/1     Running     0          4m10s   10.42.0.9    k3d-wishlist-agent-0   <none>           <none>
+redis-595746d846-g7wbs                            1/1     Running     0          29s     10.42.0.10   k3d-wishlist-agent-0   <none>           <none>
+ui-65b4b5f5d4-qqc7n                               1/1     Running     0          5m53s   10.42.0.8    k3d-wishlist-agent-0   <none>           <none>

@@ -15,6 +15,7 @@ p = argparse.ArgumentParser()
 p.add_argument('--output', required=True)
 p.add_argument('--seconds', type=float, default=0)
 p.add_argument('--threads', type=int, default=2)
+p.add_argument('--interval', type=float, default=0.1)
 p.add_argument('--path', default='/health')
 a = p.parse_args()
 stop = threading.Event()
@@ -43,7 +44,7 @@ with output.open('w') as out:
                 counts[str(code)] += 1
                 out.write(json.dumps(row)+'\n')
                 out.flush()
-            stop.wait(0.1)
+            stop.wait(a.interval)
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.threads) as pool:
         list(pool.map(lambda _: worker(), range(a.threads)))
 summary = {'path':a.path,'duration_seconds':round(time.monotonic()-started,2),'codes':dict(counts),

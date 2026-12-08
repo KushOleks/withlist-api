@@ -14,6 +14,7 @@ kubectl -n "$NS" apply -f k8s/base/config.yaml -f k8s/base/postgres.yaml -f k8s/
 kubectl -n "$NS" rollout status statefulset/postgres --timeout=240s
 kubectl -n "$NS" rollout status deployment/redis --timeout=180s
 "$ROOT/scripts/k8s/deploy.sh"
+if [[ "${WITH_GITOPS:-1}" == 1 ]]; then "$ROOT/scripts/k8s/gitops.sh"; fi
 kubectl get nodes -o wide
 kubectl -n "$NS" get pods,svc,ingress
 echo "Elapsed to working application: $((SECONDS-started)) seconds"

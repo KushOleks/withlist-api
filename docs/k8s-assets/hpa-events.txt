@@ -1,0 +1,2 @@
+LAST SEEN   TYPE     REASON              OBJECT                        MESSAGE
+49s         Normal   SuccessfulRescale   horizontalpodautoscaler/api   New size: 4; reason: cpu resource utilization (percentage of request) above target

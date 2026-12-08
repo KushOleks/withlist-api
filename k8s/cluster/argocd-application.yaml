@@ -3,6 +3,7 @@ kind: Application
 metadata:
   name: wishlist
   namespace: argocd
+  labels: {app: wishlist, component: gitops}
 spec:
   project: default
   source:

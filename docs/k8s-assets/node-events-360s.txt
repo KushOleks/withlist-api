@@ -1,0 +1,115 @@
+LAST SEEN   TYPE      REASON                         OBJECT                                                MESSAGE
+18m         Normal    ScalingReplicaSet              deployment/redis                                      Scaled up replica set redis-595746d846 from 0 to 1
+35m         Normal    ExternalProvisioning           persistentvolumeclaim/data-postgres-0                 Waiting for a volume to be created either by the external provisioner 'rancher.io/local-path' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+35m         Normal    WaitForFirstConsumer           persistentvolumeclaim/data-postgres-0                 waiting for first consumer to be created before binding
+35m         Normal    SuccessfulCreate               statefulset/postgres                                  create Claim data-postgres-0 Pod postgres-0 in StatefulSet postgres success
+22m         Normal    SuccessfulCreate               statefulset/postgres                                  create Pod postgres-0 in StatefulSet postgres successful
+35m         Normal    Scheduled                      pod/redis-595746d846-5szbl                            Successfully assigned wishlist/redis-595746d846-5szbl to k3d-wishlist-agent-0
+35m         Normal    SuccessfulCreate               replicaset/redis-595746d846                           Created pod: redis-595746d846-5szbl
+35m         Normal    Pulling                        pod/redis-595746d846-5szbl                            Pulling image "redis:7.4.2-alpine"
+35m         Normal    Provisioning                   persistentvolumeclaim/data-postgres-0                 External provisioner is provisioning volume for claim "wishlist/data-postgres-0"
+35m         Normal    Pulled                         pod/redis-595746d846-5szbl                            Successfully pulled image "redis:7.4.2-alpine" in 4.545s (4.545s including waiting). Image size: 17682819 bytes.
+35m         Normal    Created                        pod/redis-595746d846-5szbl                            Created container: redis
+35m         Normal    Started                        pod/redis-595746d846-5szbl                            Started container redis
+35m         Normal    ProvisioningSucceeded          persistentvolumeclaim/data-postgres-0                 Successfully provisioned volume pvc-aa30fcd5-0766-44c5-bac3-6ce0e0873cae
+35m         Normal    Scheduled                      pod/postgres-0                                        Successfully assigned wishlist/postgres-0 to k3d-wishlist-agent-0
+35m         Normal    Pulling                        pod/postgres-0                                        Pulling image "postgres:18.1-bookworm"
+24m         Normal    Pulled                         pod/postgres-0                                        Successfully pulled image "postgres:18.1-bookworm" in 17.881s (17.881s including waiting). Image size: 155052066 bytes.
+24m         Normal    Created                        pod/postgres-0                                        Created container: postgres
+24m         Normal    Started                        pod/postgres-0                                        Started container postgres
+24m         Warning   Unhealthy                      pod/postgres-0                                        Readiness probe failed: /var/run/postgresql:5432 - no response
+24m         Normal    SuccessfulCreate               job/migrate-304fbc9aa86e3b972e456a-1796739992         Created pod: migrate-304fbc9aa86e3b972e456a-1796739992-nlcb7
+24m         Normal    Scheduled                      pod/migrate-304fbc9aa86e3b972e456a-1796739992-nlcb7   Successfully assigned wishlist/migrate-304fbc9aa86e3b972e456a-1796739992-nlcb7 to k3d-wishlist-agent-1
+24m         Normal    Pulling                        pod/migrate-304fbc9aa86e3b972e456a-1796739992-nlcb7   Pulling image "ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12"
+24m         Warning   Unhealthy                      pod/postgres-0                                        Readiness probe failed: command timed out: "pg_isready -U wishlist_owner -d wishlist" timed out after 1s
+24m         Normal    Created                        pod/migrate-304fbc9aa86e3b972e456a-1796739992-nlcb7   Created container: migration
+24m         Normal    Started                        pod/migrate-304fbc9aa86e3b972e456a-1796739992-nlcb7   Started container migration
+24m         Normal    Pulled                         pod/migrate-304fbc9aa86e3b972e456a-1796739992-nlcb7   Successfully pulled image "ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12" in 16.904s (16.904s including waiting). Image size: 69626808 bytes.
+24m         Normal    Completed                      job/migrate-304fbc9aa86e3b972e456a-1796739992         Job completed
+24m         Normal    SuccessfulCreate               replicaset/ui-65b4b5f5d4                              Created pod: ui-65b4b5f5d4-qqc7n
+24m         Normal    ScalingReplicaSet              deployment/api                                        Scaled up replica set api-667667bcc8 from 0 to 2
+24m         Normal    Scheduled                      pod/api-667667bcc8-xzc42                              Successfully assigned wishlist/api-667667bcc8-xzc42 to k3d-wishlist-agent-0
+24m         Normal    Scheduled                      pod/ui-65b4b5f5d4-qqc7n                               Successfully assigned wishlist/ui-65b4b5f5d4-qqc7n to k3d-wishlist-agent-0
+24m         Normal    ScalingReplicaSet              deployment/ui                                         Scaled up replica set ui-65b4b5f5d4 from 0 to 1
+24m         Normal    SuccessfulCreate               replicaset/api-667667bcc8                             Created pod: api-667667bcc8-bq5d5
+24m         Normal    SuccessfulCreate               replicaset/api-667667bcc8                             Created pod: api-667667bcc8-xzc42
+24m         Normal    Scheduled                      pod/api-667667bcc8-bq5d5                              Successfully assigned wishlist/api-667667bcc8-bq5d5 to k3d-wishlist-agent-1
+24m         Normal    Pulling                        pod/ui-65b4b5f5d4-qqc7n                               Pulling image "ghcr.io/kusholeks/wishlist-ui:sha-60a27a41b15cfd0531daafab5e1671d4986bfc87"
+24m         Normal    Started                        pod/api-667667bcc8-bq5d5                              Started container api
+24m         Normal    Created                        pod/api-667667bcc8-bq5d5                              Created container: api
+24m         Normal    Pulled                         pod/api-667667bcc8-bq5d5                              Container image "ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12" already present on machine
+24m         Normal    Pulling                        pod/api-667667bcc8-xzc42                              Pulling image "ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12"
+24m         Warning   Unhealthy                      pod/api-667667bcc8-bq5d5                              Startup probe failed: Get "http://10.42.1.6:8000/version": dial tcp 10.42.1.6:8000: connect: connection refused
+24m         Warning   Unhealthy                      pod/ui-65b4b5f5d4-qqc7n                               Readiness probe failed: Get "http://10.42.0.8:8080/version.json": dial tcp 10.42.0.8:8080: connect: connection refused
+24m         Normal    Pulled                         pod/ui-65b4b5f5d4-qqc7n                               Successfully pulled image "ghcr.io/kusholeks/wishlist-ui:sha-60a27a41b15cfd0531daafab5e1671d4986bfc87" in 6.617s (6.618s including waiting). Image size: 21914118 bytes.
+24m         Normal    Created                        pod/ui-65b4b5f5d4-qqc7n                               Created container: ui
+24m         Normal    Started                        pod/ui-65b4b5f5d4-qqc7n                               Started container ui
+24m         Normal    Pulled                         pod/api-667667bcc8-xzc42                              Successfully pulled image "ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12" in 9.111s (9.111s including waiting). Image size: 69626808 bytes.
+24m         Normal    Started                        pod/api-667667bcc8-xzc42                              Started container api
+24m         Normal    Created                        pod/api-667667bcc8-xzc42                              Created container: api
+23m         Warning   Unhealthy                      pod/api-667667bcc8-xzc42                              Startup probe failed: Get "http://10.42.0.7:8000/version": dial tcp 10.42.0.7:8000: connect: connection refused
+16m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/api                           invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+16m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/api                           failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+22m         Normal    Killing                        pod/postgres-0                                        Stopping container postgres
+22m         Normal    Scheduled                      pod/postgres-0                                        Successfully assigned wishlist/postgres-0 to k3d-wishlist-agent-0
+22m         Normal    Pulled                         pod/postgres-0                                        Container image "postgres:18.1-bookworm" already present on machine
+22m         Normal    Created                        pod/postgres-0                                        Created container: postgres
+22m         Normal    Started                        pod/postgres-0                                        Started container postgres
+22m         Warning   Unhealthy                      pod/postgres-0                                        Readiness probe failed: /var/run/postgresql:5432 - rejecting connections
+22m         Warning   Unhealthy                      pod/api-667667bcc8-xzc42                              Readiness probe failed: Traceback (most recent call last):...
+22m         Warning   Unhealthy                      pod/api-667667bcc8-bq5d5                              Readiness probe failed: Traceback (most recent call last):...
+22m         Warning   Unhealthy                      pod/api-667667bcc8-xzc42                              Readiness probe failed: Traceback (most recent call last):...
+22m         Warning   Unhealthy                      pod/api-667667bcc8-bq5d5                              Readiness probe failed: Traceback (most recent call last):...
+20m         Normal    Pulled                         pod/api-667667bcc8-vc77n                              Container image "ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12" already present on machine
+20m         Normal    SuccessfulCreate               replicaset/api-667667bcc8                             Created pod: api-667667bcc8-vc77n
+20m         Normal    Killing                        pod/api-667667bcc8-bq5d5                              Stopping container api
+20m         Normal    Scheduled                      pod/api-667667bcc8-vc77n                              Successfully assigned wishlist/api-667667bcc8-vc77n to k3d-wishlist-agent-1
+20m         Normal    Created                        pod/api-667667bcc8-vc77n                              Created container: api
+20m         Normal    Started                        pod/api-667667bcc8-vc77n                              Started container api
+20m         Warning   Unhealthy                      pod/api-667667bcc8-vc77n                              Startup probe failed: Get "http://10.42.1.7:8000/version": dial tcp 10.42.1.7:8000: connect: connection refused
+18m         Normal    ScalingReplicaSet              deployment/redis                                      Scaled down replica set redis-595746d846 from 1 to 0
+20m         Normal    Killing                        pod/redis-595746d846-5szbl                            Stopping container redis
+20m         Normal    SuccessfulDelete               replicaset/redis-595746d846                           Deleted pod: redis-595746d846-5szbl
+20m         Normal    SuccessfulCreate               replicaset/redis-595746d846                           Created pod: redis-595746d846-fd77s
+20m         Normal    Scheduled                      pod/redis-595746d846-fd77s                            Successfully assigned wishlist/redis-595746d846-fd77s to k3d-wishlist-server-0
+20m         Normal    Pulling                        pod/redis-595746d846-fd77s                            Pulling image "redis:7.4.2-alpine"
+20m         Normal    Created                        pod/redis-595746d846-fd77s                            Created container: redis
+20m         Normal    Started                        pod/redis-595746d846-fd77s                            Started container redis
+20m         Normal    Pulled                         pod/redis-595746d846-fd77s                            Successfully pulled image "redis:7.4.2-alpine" in 4.286s (4.286s including waiting). Image size: 17682819 bytes.
+18m         Normal    SuccessfulDelete               replicaset/redis-595746d846                           Deleted pod: redis-595746d846-fd77s
+18m         Normal    Killing                        pod/redis-595746d846-fd77s                            Stopping container redis
+18m         Normal    SuccessfulCreate               replicaset/redis-595746d846                           Created pod: redis-595746d846-g7wbs
+18m         Normal    Scheduled                      pod/redis-595746d846-g7wbs                            Successfully assigned wishlist/redis-595746d846-g7wbs to k3d-wishlist-agent-0
+18m         Normal    Created                        pod/redis-595746d846-g7wbs                            Created container: redis
+18m         Normal    Pulled                         pod/redis-595746d846-g7wbs                            Container image "redis:7.4.2-alpine" already present on machine
+18m         Normal    Started                        pod/redis-595746d846-g7wbs                            Started container redis
+17m         Warning   Unhealthy                      pod/api-667667bcc8-vc77n                              Readiness probe failed: Traceback (most recent call last):...
+17m         Warning   NodeNotReady                   pod/ui-65b4b5f5d4-qqc7n                               Node is not ready
+17m         Warning   NodeNotReady                   pod/postgres-0                                        Node is not ready
+17m         Warning   NodeNotReady                   pod/api-667667bcc8-xzc42                              Node is not ready
+17m         Warning   NodeNotReady                   pod/redis-595746d846-g7wbs                            Node is not ready
+3m31s       Warning   Unhealthy                      pod/api-667667bcc8-vc77n                              Readiness probe failed: Traceback (most recent call last):...
+13s         Normal    TaintManagerEviction           pod/ui-65b4b5f5d4-qqc7n                               Marking for deletion Pod wishlist/ui-65b4b5f5d4-qqc7n
+12s         Normal    Scheduled                      pod/redis-595746d846-bgfq8                            Successfully assigned wishlist/redis-595746d846-bgfq8 to k3d-wishlist-agent-1
+13s         Normal    TaintManagerEviction           pod/postgres-0                                        Marking for deletion Pod wishlist/postgres-0
+13s         Normal    TaintManagerEviction           pod/api-667667bcc8-xzc42                              Marking for deletion Pod wishlist/api-667667bcc8-xzc42
+13s         Normal    SuccessfulCreate               replicaset/api-667667bcc8                             Created pod: api-667667bcc8-c29qd
+13s         Normal    SuccessfulCreate               replicaset/redis-595746d846                           Created pod: redis-595746d846-bgfq8
+12s         Normal    Scheduled                      pod/api-667667bcc8-c29qd                              Successfully assigned wishlist/api-667667bcc8-c29qd to k3d-wishlist-server-0
+13s         Normal    TaintManagerEviction           pod/redis-595746d846-g7wbs                            Marking for deletion Pod wishlist/redis-595746d846-g7wbs
+12s         Normal    Scheduled                      pod/ui-65b4b5f5d4-nhh7p                               Successfully assigned wishlist/ui-65b4b5f5d4-nhh7p to k3d-wishlist-agent-1
+13s         Normal    SuccessfulCreate               replicaset/ui-65b4b5f5d4                              Created pod: ui-65b4b5f5d4-nhh7p
+12s         Normal    Pulling                        pod/api-667667bcc8-c29qd                              Pulling image "ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12"
+12s         Normal    Pulling                        pod/redis-595746d846-bgfq8                            Pulling image "redis:7.4.2-alpine"
+12s         Normal    Pulling                        pod/ui-65b4b5f5d4-nhh7p                               Pulling image "ghcr.io/kusholeks/wishlist-ui:sha-60a27a41b15cfd0531daafab5e1671d4986bfc87"
+7s          Normal    Pulled                         pod/ui-65b4b5f5d4-nhh7p                               Successfully pulled image "ghcr.io/kusholeks/wishlist-ui:sha-60a27a41b15cfd0531daafab5e1671d4986bfc87" in 4.858s (4.858s including waiting). Image size: 21914118 bytes.
+7s          Normal    Started                        pod/ui-65b4b5f5d4-nhh7p                               Started container ui
+7s          Normal    Created                        pod/ui-65b4b5f5d4-nhh7p                               Created container: ui
+6s          Normal    Created                        pod/api-667667bcc8-c29qd                              Created container: api
+6s          Normal    Started                        pod/redis-595746d846-bgfq8                            Started container redis
+6s          Normal    Pulled                         pod/api-667667bcc8-c29qd                              Successfully pulled image "ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12" in 6.298s (6.298s including waiting). Image size: 69626808 bytes.
+6s          Normal    Started                        pod/api-667667bcc8-c29qd                              Started container api
+6s          Normal    Pulled                         pod/redis-595746d846-bgfq8                            Successfully pulled image "redis:7.4.2-alpine" in 6.086s (6.086s including waiting). Image size: 17682819 bytes.
+6s          Normal    Created                        pod/redis-595746d846-bgfq8                            Created container: redis
+5s          Warning   Unhealthy                      pod/api-667667bcc8-c29qd                              Startup probe failed: Get "http://10.42.2.11:8000/version": dial tcp 10.42.2.11:8000: connect: connection refused
+1s          Warning   Unhealthy                      pod/api-667667bcc8-c29qd                              Readiness probe failed: Traceback (most recent call last):...

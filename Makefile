@@ -19,3 +19,12 @@
 # alembic upgrade head
 # Check API health
 # curl http://localhost:8000/health
+.PHONY: k8s-up k8s-down k8s-deploy k8s-gitops
+k8s-up:
+	./scripts/k8s/up.sh
+k8s-down:
+	./scripts/k8s/down.sh
+k8s-deploy:
+	./scripts/k8s/deploy.sh
+k8s-gitops:
+	./scripts/k8s/gitops.sh

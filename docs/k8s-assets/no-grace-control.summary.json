@@ -1,0 +1,10 @@
+{
+  "path": "/version",
+  "duration_seconds": 28.26,
+  "codes": {
+    "200": 12259,
+    "502": 66
+  },
+  "total": 12325,
+  "failed": 66
+}

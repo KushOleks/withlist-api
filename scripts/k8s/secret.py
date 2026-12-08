@@ -23,7 +23,8 @@ else:
     with os.fdopen(fd, 'w') as handle:
         json.dump(data, handle)
 manifest = {'apiVersion': 'v1', 'kind': 'Secret',
-            'metadata': {'name': 'wishlist-secrets', 'namespace': 'wishlist'},
+            'metadata': {'name': 'wishlist-secrets', 'namespace': 'wishlist',
+                         'labels': {'app': 'wishlist', 'component': 'config'}},
             'type': 'Opaque', 'stringData': data}
 subprocess.run(['kubectl', 'apply', '-f', '-'], input=json.dumps(manifest), text=True, check=True)
 print('Private Secret applied; credentials were not logged.')
