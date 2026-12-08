@@ -1,0 +1,153 @@
+INFO[0000] Deleting cluster 'wishlist'                  
+INFO[0005] Deleting cluster network 'k3d-wishlist'      
+INFO[0005] Deleting 1 attached volumes...               
+INFO[0005] Removing cluster details from default kubeconfig... 
+INFO[0005] Removing standalone kubeconfig file (if there is one)... 
+INFO[0005] Successfully deleted cluster wishlist!       
+Cluster and its local-path volumes deleted. Private credentials retained for reproducibility.
+INFO[0000] Using config file k8s/cluster/k3d.yaml (k3d.io/v1alpha5#simple) 
+INFO[0000] portmapping '127.0.0.1:8080:80' targets the loadbalancer: defaulting to [servers:*:proxy agents:*:proxy] 
+INFO[0000] Prep: Network                                
+INFO[0000] Created network 'k3d-wishlist'               
+INFO[0000] Created image volume k3d-wishlist-images     
+INFO[0000] Starting new tools node...                   
+INFO[0000] Starting node 'k3d-wishlist-tools'           
+INFO[0001] Creating node 'k3d-wishlist-server-0'        
+INFO[0001] Creating node 'k3d-wishlist-agent-0'         
+INFO[0001] Creating node 'k3d-wishlist-agent-1'         
+INFO[0001] Creating LoadBalancer 'k3d-wishlist-serverlb' 
+INFO[0001] Using the k3d-tools node to gather environment information 
+INFO[0001] Starting new tools node...                   
+INFO[0001] Starting node 'k3d-wishlist-tools'           
+INFO[0002] Starting cluster 'wishlist'                  
+INFO[0002] Starting servers...                          
+INFO[0002] Starting node 'k3d-wishlist-server-0'        
+INFO[0008] Starting agents...                           
+INFO[0008] Starting node 'k3d-wishlist-agent-1'         
+INFO[0008] Starting node 'k3d-wishlist-agent-0'         
+INFO[0012] Starting helpers...                          
+INFO[0012] Starting node 'k3d-wishlist-serverlb'        
+INFO[0018] Injecting records for hostAliases (incl. host.k3d.internal) and for 5 network members into CoreDNS configmap... 
+INFO[0020] Cluster 'wishlist' created successfully!     
+INFO[0020] You can now use it like this:                
+export KUBECONFIG=$(k3d kubeconfig write wishlist)
+kubectl cluster-info
+node/k3d-wishlist-agent-0 condition met
+node/k3d-wishlist-agent-1 condition met
+node/k3d-wishlist-server-0 condition met
+namespace/wishlist created
+secret/wishlist-secrets created
+Private Secret applied; credentials were not logged.
+configmap/api-config created
+configmap/ui-config created
+configmap/postgres-init created
+service/postgres created
+statefulset.apps/postgres created
+service/redis created
+deployment.apps/redis created
+networkpolicy.networking.k8s.io/data-ingress created
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+deployment "redis" successfully rolled out
+job.batch/migrate-304fbc9aa86e3b972e456a-1796745706 created
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> b53f680d0719, Create the complete initial schema, including the original non-null full_name.
+INFO  [alembic.runtime.migration] Running upgrade b53f680d0719 -> 097b917cc3f3, Make full_name nullable
+INFO  [alembic.runtime.migration] Running upgrade 097b917cc3f3 -> lab06_expand_notes, Expand wishlist description into notes with compatibility for the previous API.
+INFO  [alembic.runtime.migration] Running upgrade lab06_expand_notes -> lab06_read_notes, Compatibility release B: API reads notes; retain description for rollback to A.
+INFO  [alembic.runtime.migration] Running upgrade lab06_read_notes -> lab06_contract_notes, Contract only after release B stopped using the legacy SQL column.
+namespace/wishlist unchanged
+configmap/api-config unchanged
+configmap/postgres-init unchanged
+configmap/ui-config unchanged
+service/api created
+service/postgres unchanged
+service/redis unchanged
+service/ui created
+deployment.apps/api created
+deployment.apps/redis unchanged
+deployment.apps/ui created
+statefulset.apps/postgres configured
+poddisruptionbudget.policy/api created
+horizontalpodautoscaler.autoscaling/api created
+ingress.networking.k8s.io/wishlist created
+networkpolicy.networking.k8s.io/data-ingress unchanged
+Waiting for deployment "api" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 1 of 2 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 1 of 2 updated replicas are available...
+deployment "api" successfully rolled out
+deployment "ui" successfully rolled out
+{"status":"healthy","redis":"healthy","started_at":"2026-12-08T16:02:08.810696Z","timestamp":"2026-12-08T16:02:16.755557"}Ingress API, PostgreSQL-backed endpoint, SPA route and runtime API URL passed.
+namespace/argocd created
+customresourcedefinition.apiextensions.k8s.io/applications.argoproj.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/applicationsets.argoproj.io serverside-applied
+customresourcedefinition.apiextensions.k8s.io/appprojects.argoproj.io serverside-applied
+serviceaccount/argocd-application-controller serverside-applied
+serviceaccount/argocd-applicationset-controller serverside-applied
+serviceaccount/argocd-redis serverside-applied
+serviceaccount/argocd-repo-server serverside-applied
+role.rbac.authorization.k8s.io/argocd-application-controller serverside-applied
+role.rbac.authorization.k8s.io/argocd-applicationset-controller serverside-applied
+role.rbac.authorization.k8s.io/argocd-redis serverside-applied
+clusterrole.rbac.authorization.k8s.io/argocd-application-controller serverside-applied
+rolebinding.rbac.authorization.k8s.io/argocd-application-controller serverside-applied
+rolebinding.rbac.authorization.k8s.io/argocd-applicationset-controller serverside-applied
+rolebinding.rbac.authorization.k8s.io/argocd-redis serverside-applied
+clusterrolebinding.rbac.authorization.k8s.io/argocd-application-controller serverside-applied
+configmap/argocd-cm serverside-applied
+configmap/argocd-cmd-params-cm serverside-applied
+configmap/argocd-gpg-keys-cm serverside-applied
+configmap/argocd-rbac-cm serverside-applied
+configmap/argocd-ssh-known-hosts-cm serverside-applied
+configmap/argocd-tls-certs-cm serverside-applied
+secret/argocd-secret serverside-applied
+service/argocd-application-controller serverside-applied
+service/argocd-applicationset-controller serverside-applied
+service/argocd-metrics serverside-applied
+service/argocd-redis serverside-applied
+service/argocd-repo-server serverside-applied
+deployment.apps/argocd-applicationset-controller serverside-applied
+deployment.apps/argocd-redis serverside-applied
+deployment.apps/argocd-repo-server serverside-applied
+statefulset.apps/argocd-application-controller serverside-applied
+networkpolicy.networking.k8s.io/argocd-application-controller-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-applicationset-controller-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-redis-network-policy serverside-applied
+networkpolicy.networking.k8s.io/argocd-repo-server-network-policy serverside-applied
+statefulset.apps/argocd-application-controller resource requirements updated
+deployment.apps/argocd-repo-server resource requirements updated
+deployment.apps/argocd-applicationset-controller resource requirements updated
+deployment.apps/argocd-redis resource requirements updated
+Waiting for 1 pods to be ready...
+Waiting for partitioned roll out to finish: 0 out of 1 new pods have been updated...
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+deployment "argocd-repo-server" successfully rolled out
+appproject.argoproj.io/wishlist created
+application.argoproj.io/wishlist created
+Argo CD pulls main from GitHub. No inbound access from GitHub to this Mac is required.
+NAME                    STATUS   ROLES                  AGE    VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION     CONTAINER-RUNTIME
+k3d-wishlist-agent-0    Ready    <none>                 117s   v1.33.6+k3s1   172.21.0.5    <none>        K3s v1.33.6+k3s1   6.12.67-linuxkit   containerd://2.1.5-k3s1.33
+k3d-wishlist-agent-1    Ready    <none>                 117s   v1.33.6+k3s1   172.21.0.4    <none>        K3s v1.33.6+k3s1   6.12.67-linuxkit   containerd://2.1.5-k3s1.33
+k3d-wishlist-server-0   Ready    control-plane,master   2m     v1.33.6+k3s1   172.21.0.3    <none>        K3s v1.33.6+k3s1   6.12.67-linuxkit   containerd://2.1.5-k3s1.33
+NAME                                                  READY   STATUS      RESTARTS   AGE
+pod/api-667667bcc8-5766c                              1/1     Running     0          63s
+pod/api-667667bcc8-6dsz2                              1/1     Running     0          63s
+pod/migrate-304fbc9aa86e3b972e456a-1796745706-2cnct   0/1     Completed   0          77s
+pod/postgres-0                                        1/1     Running     0          107s
+pod/redis-595746d846-8wjln                            1/1     Running     0          107s
+pod/ui-65b4b5f5d4-wcx6d                               1/1     Running     0          63s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/api        ClusterIP   10.43.45.187    <none>        8000/TCP   64s
+service/postgres   ClusterIP   None            <none>        5432/TCP   107s
+service/redis      ClusterIP   10.43.253.148   <none>        6379/TCP   107s
+service/ui         ClusterIP   10.43.37.168    <none>        8080/TCP   63s
+
+NAME                                 CLASS     HOSTS                                       ADDRESS                            PORTS   AGE
+ingress.networking.k8s.io/wishlist   traefik   wishlist.localhost,api.wishlist.localhost   172.21.0.3,172.21.0.4,172.21.0.5   80      63s
+Elapsed to working application: 129 seconds

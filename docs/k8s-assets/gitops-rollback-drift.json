@@ -1,0 +1,7 @@
+{
+  "git_desired_image": "ghcr.io/kusholeks/wishlist-api:sha-0b12a4919d9f12a0b4694fcafae75debff187849",
+  "live_after_undo": "ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12",
+  "auto_sync_during_undo": "disabled temporarily",
+  "drift": true,
+  "durable_rollback_fix": "Commit previous SHA in both kustomizations via reviewed PR. This demonstration instead resumes Git desired version."
+}
