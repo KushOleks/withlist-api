@@ -9,5 +9,6 @@ kubectl -n argocd set resources deployment/argocd-applicationset-controller --re
 kubectl -n argocd set resources deployment/argocd-redis --requests=cpu=20m,memory=32Mi --limits=cpu=200m,memory=96Mi
 kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
 kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=300s
+kubectl apply -f k8s/cluster/argocd-project.yaml
 if [[ "${INSTALL_ONLY:-0}" != 1 ]]; then kubectl apply -f k8s/cluster/argocd-application.yaml; fi
 echo 'Argo CD pulls main from GitHub. No inbound access from GitHub to this Mac is required.'

@@ -200,7 +200,8 @@ Ctrl+C завершує probe й записує summary із числом усі
 ### GitOps
 
 `scripts/k8s/gitops.sh` встановлює Argo CD Core 3.6.4 із manifest URL, закріпленого на commit.
-Немає публічного dashboard. Application стежить за `main:k8s/gitops`, PreSync виконує міграцію.
+Немає публічного dashboard. Явний AppProject wishlist обмежує джерело цим репозиторієм,
+призначення namespace wishlist та дозволені типи ресурсів; Core install не створює default project. Application стежить за `main:k8s/gitops`, PreSync виконує міграцію.
 Після публікації образу `.github/workflows/gitops-image.yml` перевіряє його існування в GHCR
 і комітом оновлює SHA в обох kustomization на окремій `gitops/api-…` гілці.
 Учасник відкриває PR за посиланням із summary, проходить CI та review; після merge Argo забирає main.
@@ -226,7 +227,7 @@ rolling update дав 0 помилок із 15 187 запитів. Обидва 
 ### HPA
 
 Реальний HTTP load підняв API з 2 до 4 копій (hpa-high.json, hpa-events.txt),
-після завершення навантаження контролюється автоматичне повернення до 2.
+після завершення навантаження HPA автоматично повернувся до 2 (hpa-low.json, hpa-after.txt).
 CPU target=70%, min=2, max=4; request API=100m, тому ціль приблизно 70m на копію.
 metrics-server вбудований у k3s. Після зняття навантаження враховується 60-секундне вікно scaleDown.
 

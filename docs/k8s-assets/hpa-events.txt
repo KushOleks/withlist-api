@@ -1,2 +1,4 @@
 LAST SEEN   TYPE     REASON              OBJECT                        MESSAGE
-49s         Normal   SuccessfulRescale   horizontalpodautoscaler/api   New size: 4; reason: cpu resource utilization (percentage of request) above target
+2m39s       Normal   SuccessfulRescale   horizontalpodautoscaler/api   New size: 4; reason: cpu resource utilization (percentage of request) above target
+5m10s       Normal   SuccessfulRescale   horizontalpodautoscaler/api   New size: 3; reason: All metrics below target
+8s          Normal   SuccessfulRescale   horizontalpodautoscaler/api   New size: 2; reason: All metrics below target

@@ -5,7 +5,7 @@ metadata:
   namespace: argocd
   labels: {app: wishlist, component: gitops}
 spec:
-  project: default
+  project: wishlist
   source:
     repoURL: https://github.com/KushOleks/withlist-api.git
     targetRevision: main
