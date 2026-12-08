@@ -35,7 +35,22 @@ jobs:
     outputs:
       sha: ${{ steps.release.outputs.sha }}
       operation: ${{ steps.release.outputs.operation }}
+      runtime_changed: ${{ steps.scope.outputs.runtime_changed }}
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+      - id: scope
+        name: Keep Kubernetes-only changes out of PaaS delivery
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          changed=true
+          if [ "$EVENT" = workflow_run ] && ! git diff --name-only HEAD^1 HEAD -- auth.py crud.py database.py main.py models.py schemas.py Dockerfile requirements.txt requirements-runtime.txt scripts/start-api.py alembic | grep -q .; then
+            changed=false
+          fi
+          echo "runtime_changed=$changed" >> "$GITHUB_OUTPUT"
       - id: release
         env:
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha || inputs.image_sha || github.sha }}
@@ -51,7 +66,7 @@ jobs:
   staging:
     name: Migrate and deploy staging
     needs: release
-    if: needs.release.outputs.operation == 'deploy'
+    if: needs.release.outputs.operation == 'deploy' && needs.release.outputs.runtime_changed == 'true'
     environment:
       name: staging
       url: ${{ vars.SERVICE_URL }}

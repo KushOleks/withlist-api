@@ -13,7 +13,7 @@ metadata:
   name: ui
   labels: {app: wishlist, component: ui}
 spec:
-  replicas: "intentional-schema-error"
+  replicas: 1
   selector:
     matchLabels: {app: wishlist, component: ui}
   template:

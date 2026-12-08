@@ -1,0 +1,68 @@
+name: GitOps image proposal
+on:
+  workflow_run:
+    workflows: [API CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_sha:
+        description: Published API image full SHA
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: gitops-image-proposal
+  cancel-in-progress: false
+jobs:
+  propose:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Resolve published image and avoid manifest-only update loops
+        id: release
+        env:
+          REQUESTED_SHA: ${{ inputs.image_sha }}
+          BUILT_SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          sha="${REQUESTED_SHA:-$BUILT_SHA}"
+          [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+          if [ "$EVENT" != workflow_dispatch ] && ! git diff --name-only "$sha^1" "$sha" -- auth.py crud.py database.py main.py models.py schemas.py Dockerfile requirements.txt requirements-runtime.txt scripts/start-api.py alembic | grep -q .; then
+            echo 'Runtime unchanged; no recursive image proposal.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          docker manifest inspect "ghcr.io/kusholeks/wishlist-api:sha-$sha" > /dev/null
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      - name: Commit image update on a review branch
+        if: steps.release.outputs.changed == 'true'
+        env:
+          IMAGE_SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          branch="gitops/api-$IMAGE_SHA"
+          git switch -c "$branch"
+          python3 - <<'PY'
+          import os, pathlib, re
+          for name in ['k8s/base/kustomization.yaml', 'k8s/gitops/kustomization.yaml']:
+              p = pathlib.Path(name)
+              p.write_text(re.sub(r'(name: ghcr.io/kusholeks/wishlist-api\n\s+newTag: sha-)[a-f0-9]{40}', lambda m: m[1]+os.environ['IMAGE_SHA'], p.read_text()))
+          PY
+          if git diff --quiet; then echo 'Image already selected.' >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add k8s/base/kustomization.yaml k8s/gitops/kustomization.yaml
+          git commit -m "chore(k8s): propose API sha-$IMAGE_SHA"
+          git push origin "$branch"
+          echo "Image exists in GHCR. Commit pushed to $branch." >> "$GITHUB_STEP_SUMMARY"
+          echo "Open a PR: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1" >> "$GITHUB_STEP_SUMMARY"
+          echo 'A participant opens the PR so required PR checks run with ordinary pull_request semantics. After review/merge, Argo CD pulls main.' >> "$GITHUB_STEP_SUMMARY"
