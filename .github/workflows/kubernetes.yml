@@ -1,0 +1,59 @@
+name: Kubernetes CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: k8s-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    name: Kubernetes manifests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install checksum-verified tools
+        run: scripts/k8s/tools.sh
+      - name: Validate all application resources
+        run: |
+          for file in scripts/k8s/*.sh; do bash -n "$file"; done
+          kubectl kustomize k8s/base | .local/k8s/tools/kubeconform -strict -summary -kubernetes-version 1.33.6
+          kubectl kustomize k8s/gitops | .local/k8s/tools/kubeconform -strict -summary -kubernetes-version 1.33.6
+  cluster:
+    name: Kubernetes ingress smoke
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install checksum-verified tools
+        run: scripts/k8s/tools.sh
+      - name: Create three-node cluster, migrate and deploy
+        env:
+          WITH_GITOPS: "0"
+        run: scripts/k8s/up.sh | tee /tmp/k8s-up.log
+      - name: Repeat ingress smoke
+        run: scripts/k8s/smoke.sh
+      - name: Collect diagnostics without Secret values
+        if: always()
+        run: |
+          mkdir -p /tmp/k8s-evidence
+          cp /tmp/k8s-up.log /tmp/k8s-evidence/ || true
+          export KUBECONFIG="$PWD/.local/k8s/kubeconfig"
+          kubectl get nodes -o wide > /tmp/k8s-evidence/nodes.txt || true
+          kubectl -n wishlist get pods,svc,ingress,pvc -o wide > /tmp/k8s-evidence/resources.txt || true
+          kubectl -n wishlist get events --sort-by=.metadata.creationTimestamp > /tmp/k8s-evidence/events.txt || true
+          kubectl -n wishlist logs -l component=api --tail=80 > /tmp/k8s-evidence/api.log || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kubernetes-diagnostics
+          path: /tmp/k8s-evidence
+          retention-days: 14
+      - name: Remove disposable cluster
+        if: always()
+        run: scripts/k8s/down.sh

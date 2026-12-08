@@ -1,0 +1,9 @@
+{
+  "path": "/health",
+  "duration_seconds": 42.11,
+  "codes": {
+    "200": 532
+  },
+  "total": 532,
+  "failed": 0
+}

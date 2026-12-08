@@ -1,0 +1,98 @@
+{
+  "postgres-pod": {
+    "path": "/health",
+    "duration_seconds": 45.09,
+    "codes": {
+      "200": 726,
+      "503": 70
+    },
+    "total": 796,
+    "failed": 70
+  },
+  "api-pod": {
+    "path": "/health",
+    "duration_seconds": 30.02,
+    "codes": {
+      "200": 520
+    },
+    "total": 520,
+    "failed": 0
+  },
+  "redis-outage": {
+    "path": "/health",
+    "duration_seconds": 42.11,
+    "codes": {
+      "200": 532
+    },
+    "total": 532,
+    "failed": 0
+  },
+  "node-outage": {
+    "path": "/health",
+    "duration_seconds": 450.1,
+    "codes": {
+      "200": 1232,
+      "502": 3,
+      "0": 21,
+      "503": 5345
+    },
+    "total": 6601,
+    "failed": 5369
+  },
+  "rolling-update": {
+    "path": "/version",
+    "duration_seconds": 41.26,
+    "codes": {
+      "200": 15187
+    },
+    "total": 15187,
+    "failed": 0
+  },
+  "rollback": {
+    "path": "/version",
+    "duration_seconds": 45.34,
+    "codes": {
+      "200": 6260
+    },
+    "total": 6260,
+    "failed": 0
+  },
+  "memory-limit": {
+    "path": "/version",
+    "duration_seconds": 24.32,
+    "codes": {
+      "200": 443
+    },
+    "total": 443,
+    "failed": 0
+  },
+  "no-grace-control": {
+    "path": "/version",
+    "duration_seconds": 28.26,
+    "codes": {
+      "200": 12259,
+      "502": 66
+    },
+    "total": 12325,
+    "failed": 66
+  },
+  "drain-first": {
+    "path": "/version",
+    "duration_seconds": 9.9,
+    "codes": {
+      "502": 9,
+      "200": 977
+    },
+    "total": 986,
+    "failed": 9
+  },
+  "drain": {
+    "path": "/version",
+    "duration_seconds": 22.32,
+    "codes": {
+      "200": 3114
+    },
+    "total": 3114,
+    "failed": 0
+  }
+}

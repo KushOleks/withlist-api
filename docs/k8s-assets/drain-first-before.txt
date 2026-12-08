@@ -1,0 +1,7 @@
+NAMESPACE     NAME                                                READY   STATUS    RESTARTS   AGE     IP           NODE                    NOMINATED NODE   READINESS GATES
+argocd        argocd-applicationset-controller-7545db7b97-tnj5n   1/1     Running   0          7m19s   10.42.2.10   k3d-wishlist-server-0   <none>           <none>
+argocd        argocd-repo-server-757f67c557-9g74x                 1/1     Running   0          8m2s    10.42.2.9    k3d-wishlist-server-0   <none>           <none>
+kube-system   coredns-6d668d687-j6rrh                             1/1     Running   0          42m     10.42.2.4    k3d-wishlist-server-0   <none>           <none>
+kube-system   local-path-provisioner-869c44bfbd-ktn2b             1/1     Running   0          42m     10.42.2.2    k3d-wishlist-server-0   <none>           <none>
+kube-system   metrics-server-7bfffcd44-9b7mm                      1/1     Running   0          42m     10.42.2.3    k3d-wishlist-server-0   <none>           <none>
+kube-system   svclb-traefik-d22d7992-8gfwl                        2/2     Running   0          42m     10.42.2.5    k3d-wishlist-server-0   <none>           <none>

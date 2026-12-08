@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels: {app: wishlist, component: api}
+spec:
+  selector: {app: wishlist, component: api}
+  ports: [{name: http, port: 8000, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels: {app: wishlist, component: api}
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  minReadySeconds: 5
+  progressDeadlineSeconds: 300
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: wishlist, component: api}
+  template:
+    metadata:
+      labels: {app: wishlist, component: api}
+    spec:
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: wishlist, component: api}
+      containers:
+        - name: api
+          image: ghcr.io/kusholeks/wishlist-api
+          ports: [{name: http, containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: api-config}
+          env:
+            - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: wishlist-secrets, key: DATABASE_URL}}}
+            - {name: REDIS_URL, valueFrom: {secretKeyRef: {name: wishlist-secrets, key: REDIS_URL}}}
+            - {name: SECRET_KEY, valueFrom: {secretKeyRef: {name: wishlist-secrets, key: SECRET_KEY}}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          startupProbe:
+            httpGet: {path: /version, port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: {path: /version, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import os, psycopg2; c=psycopg2.connect(os.environ['DATABASE_URL'], connect_timeout=2); c.cursor().execute('SELECT 1'); c.close()"
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          lifecycle:
+            preStop:
+              exec: {command: [python, -c, 'import time; time.sleep(10)']}

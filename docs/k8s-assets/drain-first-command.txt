@@ -1,0 +1,13 @@
+node/k3d-wishlist-server-0 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/svclb-traefik-d22d7992-8gfwl
+evicting pod kube-system/metrics-server-7bfffcd44-9b7mm
+evicting pod argocd/argocd-repo-server-757f67c557-9g74x
+evicting pod argocd/argocd-applicationset-controller-7545db7b97-tnj5n
+evicting pod kube-system/coredns-6d668d687-j6rrh
+evicting pod kube-system/local-path-provisioner-869c44bfbd-ktn2b
+pod/coredns-6d668d687-j6rrh evicted
+pod/local-path-provisioner-869c44bfbd-ktn2b evicted
+pod/argocd-applicationset-controller-7545db7b97-tnj5n evicted
+pod/argocd-repo-server-757f67c557-9g74x evicted
+pod/metrics-server-7bfffcd44-9b7mm evicted
+node/k3d-wishlist-server-0 drained

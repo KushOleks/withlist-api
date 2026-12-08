@@ -1,0 +1,7 @@
+Kubernetes manifests	Validate all application resources	﻿2026-12-08T14:31:56.8452590Z ##[group]Run kubectl kustomize k8s/base | .local/k8s/tools/kubeconform -strict -summary -kubernetes-version 1.33.6
+Kubernetes manifests	Validate all application resources	2026-12-08T14:31:56.8453273Z ^[[36;1mkubectl kustomize k8s/base | .local/k8s/tools/kubeconform -strict -summary -kubernetes-version 1.33.6^[[0m
+Kubernetes manifests	Validate all application resources	2026-12-08T14:31:56.8481864Z shell: /usr/bin/bash -e {0}
+Kubernetes manifests	Validate all application resources	2026-12-08T14:31:56.8482254Z ##[endgroup]
+Kubernetes manifests	Validate all application resources	2026-12-08T14:32:00.3183742Z stdin - Deployment ui is invalid: problem validating schema. Check JSON formatting: jsonschema validation failed with 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.33.6-standalone-strict/deployment-apps-v1.json#' - at '/spec/replicas': got string, want null or integer
+Kubernetes manifests	Validate all application resources	2026-12-08T14:32:00.4650172Z Summary: 16 resources found parsing stdin - Valid: 15, Invalid: 1, Errors: 0, Skipped: 0
+Kubernetes manifests	Validate all application resources	2026-12-08T14:32:00.4675796Z ##[error]Process completed with exit code 1.

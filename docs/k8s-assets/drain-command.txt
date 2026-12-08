@@ -1,0 +1,5 @@
+node/k3d-wishlist-server-0 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/svclb-traefik-d22d7992-8gfwl
+evicting pod wishlist/api-5b8b5846d4-7wl98
+pod/api-5b8b5846d4-7wl98 evicted
+node/k3d-wishlist-server-0 drained

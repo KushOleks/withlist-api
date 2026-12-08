@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+  labels: {app: wishlist, component: api}
+data:
+  ENVIRONMENT: kubernetes
+  PORT: "8000"
+  ALGORITHM: HS256
+  ALLOWED_ORIGINS: http://wishlist.localhost:8080
+  DB_POOL_SIZE: "3"
+  DB_MAX_OVERFLOW: "2"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ui-config
+  labels: {app: wishlist, component: ui}
+data:
+  PORT: "8080"
+  VITE_API_BASE: http://api.wishlist.localhost:8080
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  labels: {app: wishlist, component: postgres}
+data:
+  01-app-role.sh: |
+    #!/bin/sh
+    set -eu
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -v app_password="$APP_PASSWORD" <<'SQL'
+    CREATE ROLE wishlist_app LOGIN PASSWORD :'app_password';
+    GRANT CONNECT ON DATABASE wishlist TO wishlist_app;
+    GRANT USAGE ON SCHEMA public TO wishlist_app;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO wishlist_app;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO wishlist_app;
+    SQL

@@ -1,0 +1,1 @@
+ghcr.io/kusholeks/wishlist-api:sha-304fbc9aa86e3b972e456aaa2b8001bec9da7b12
